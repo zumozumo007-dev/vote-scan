@@ -14,8 +14,8 @@
   #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;font-family:"Sarabun",system-ui,sans-serif;color:#13222f}
   .top{height:220px;background:#fff;border-bottom:10px solid #f47b20;display:flex;align-items:center;gap:26px;padding:0 40px}
   .top img{width:180px;height:180px}
-  .top h1{font-size:118px;margin:0;flex:1;line-height:1.1;font-weight:800;white-space:nowrap}
-  .top .clk{font-size:110px;font-weight:800;color:#f47b20}
+  .top h1{font-size:104px;margin:0;flex:1;line-height:1.1;font-weight:800;white-space:nowrap}
+  .top .clk{font-size:96px;font-weight:800;color:#f47b20;font-variant-numeric:tabular-nums;white-space:nowrap}
   .g{display:grid;grid-template-columns:1fr 1fr;gap:26px;padding:26px;height:720px}
   .tile{background:#fff;border-radius:26px;padding:8px 34px;box-shadow:0 2px 8px rgba(0,0,0,.08);display:flex;flex-direction:column;justify-content:center}
   .tile small{line-height:1.25;font-size:48px;font-weight:800;color:#3d4f60;display:block}
@@ -61,11 +61,11 @@
     </div>
   </div>
   <div id="foot" class="foot">🔄 อัปเดตอัตโนมัติทุก 30 วินาที · กำลังโหลด…</div>
-  <div class="ver" id="ver">Developed by Apichart Wanatampitak (Committee Member) · Version 2.8</div>
+  <div class="ver" id="ver">Developed by Apichart Wanatampitak (Committee Member) · Version 2.9</div>
 </div>
 <script>
 (function(){
-  var PAGE_VERSION = '2.8', REFRESH_SEC = 30;
+  var PAGE_VERSION = '2.9', REFRESH_SEC = 30;
   var API_URL = 'https://script.google.com/macros/s/AKfycbyOMOoKcIShA6vWW-D0Rx39eI4GwHJY7XfOaRgxWO4jAay0qwX7NMEQF-VD-G-CutVp/exec';
   try { var qp = new URLSearchParams(location.search).get('api'); if (qp) API_URL = qp; else API_URL = localStorage.getItem('vote_api') || API_URL; } catch(e) {}
   var $ = function(id){ return document.getElementById(id); };
@@ -75,8 +75,8 @@
   addEventListener('resize', fit); fit();
 
   function pad(n){ return (n < 10 ? '0' : '') + n; }
-  function clock(){ var d = new Date(); $('clk').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()); }
-  clock(); setInterval(clock, 1000);
+  function clock(){ var d = new Date(); $('clk').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); }
+  clock(); setInterval(clock, 500);
 
   function arc(p){   // p = 0..100 บนครึ่งวงกลม
     var cx = 450, cy = 470, r = 370, a = Math.PI * (1 - Math.max(0, Math.min(100, p)) / 100);

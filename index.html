@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Vote Scan</title>
 <meta name="apple-mobile-web-app-title" content="Vote Scan">
 <meta name="application-name" content="Vote Scan">
@@ -11,258 +11,354 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
+  /* Version 2.9: กรอบสแกนใหญ่ (เต็มความกว้าง) + ZXing + กัน QR 2 อัน
+     สถานะ: เหลือง = อ่านได้/กำลังบันทึก, เขียว = บันทึกสำเร็จ (1.5 วิ), แดง = Error (3 วิ) — ระหว่างนั้นกล้องไม่รับใบใหม่ */
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,"Sarabun","Noto Sans Thai",sans-serif;background:#0f1a24;color:#fff;-webkit-user-select:none;user-select:none}
-  .scr{display:none;min-height:100vh;padding:16px}
-  .scr.on{display:block}
-  h1{font-size:22px;margin:8px 0 16px}
-  label{display:block;font-size:16px;margin:14px 0 6px;color:#b9c7d3}
-  input{font-size:28px;padding:10px 12px;width:100%;border-radius:10px;border:2px solid #2d4a63;background:#0b131b;color:#fff;letter-spacing:6px;text-align:center}
+  html,body{height:100%}
+  body{margin:0;font-family:system-ui,-apple-system,"Sarabun","Noto Sans Thai",sans-serif;background:#0f1a24;color:#fff;-webkit-user-select:none;user-select:none;overflow:hidden}
+  .scr{display:none;height:100%;height:100dvh}
+  .scr.on{display:flex;flex-direction:column}
+  #setup{padding:16px;overflow:auto}
+  h1{font-size:22px;margin:8px 0 16px;display:flex;align-items:center;gap:12px}
+  label{display:block;font-size:16px;margin:16px 0 6px;color:#b9c7d3}
+  #pin{font-size:30px;padding:10px 12px;width:100%;border-radius:10px;border:2px solid #2d4a63;background:#0b131b;color:#fff;letter-spacing:14px;text-align:center;-webkit-text-security:disc;-webkit-user-select:text;user-select:text}
   .teams{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
-  .tbtn{font-size:30px;font-weight:700;padding:28px 0;border-radius:14px;border:3px solid transparent;color:#fff}
+  .tbtn{font-size:30px;font-weight:700;padding:26px 0;border-radius:14px;border:3px solid transparent;color:#fff}
   .tbtn.a{background:#0b6e4f}.tbtn.b{background:#b45f06}
   .tbtn.sel{border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.25)}
+  .saved{margin-top:16px;font-size:17px;color:#9fe0b4;display:flex;justify-content:space-between;align-items:center;background:#13222f;border-radius:10px;padding:12px 14px}
+  .link{background:none;border:0;color:#9fb3c8;font-size:15px;text-decoration:underline;padding:4px}
   .go{margin-top:22px;width:100%;font-size:24px;font-weight:700;padding:18px;border-radius:14px;border:0;background:#2f80ed;color:#fff}
   .go:disabled{opacity:.4}
   .msg{margin-top:12px;color:#ffb4b4;font-size:16px;min-height:22px}
-  #scan{padding:0}
-  .top{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#13222f}
-  .badge{font-weight:800;font-size:18px;padding:4px 12px;border-radius:8px}
+  .ver{text-align:center;font-size:12px;color:#7f93a5;line-height:1.5;padding:4px 10px calc(4px + env(safe-area-inset-bottom));flex:none}
+  #setup .ver{margin-top:4em;font-size:15px}
+
+  .top{display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 10px 2px;background:#13212e;flex:none}
+  .badge{font-weight:800;font-size:17px;padding:3px 11px;border-radius:8px}
   .badge.a{background:#0b6e4f}.badge.b{background:#b45f06}
-  #next{flex:1;font-size:16px;text-align:right}
-  #next b{font-size:22px;color:#ffe08a}
-  .cam{position:relative;width:100%;height:46vh;background:#000;overflow:hidden}
-  video{width:100%;height:100%;object-fit:cover}
-  .aim{position:absolute;left:50%;top:50%;width:34vw;height:34vw;max-width:46vh;max-height:46vh;transform:translate(-50%,-50%);
-       border:4px solid rgba(255,255,255,.95);border-radius:12px;box-shadow:0 0 0 2000px rgba(0,0,0,.45)}
-  .aim.hit{border-color:#27ae60}
-  .hint{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:14px;color:#ddd}
-  #res{margin:10px;border-radius:16px;padding:14px 12px;text-align:center;background:#1b2c3b;min-height:150px}
-  #res.ok{background:#12a150}#res.dup{background:#c0392b;animation:fl .25s 3}@keyframes fl{50%{opacity:.55}}
-  #rMain.long{font-size:28px}#res.warn{background:#9a6a00}#res.err{background:#a12626}
-  #rHouse{font-size:30px;font-weight:800}
-  #rMain{font-size:40px;font-weight:900;line-height:1.15;margin:4px 0}
-  #rSub{font-size:18px;line-height:1.35}
-  .bar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:0 10px 14px}
-  .bar button{font-size:16px;padding:14px 4px;border-radius:12px;border:0;background:#2d4a63;color:#fff;font-weight:600}
-  .bar button.red{background:#7d2b2b}
+  #agd{flex:1;font-size:17px;color:#cfd9e2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hb{display:flex;align-items:baseline;gap:10px;padding:0 12px 8px;background:#13212e;flex:none;min-height:62px}
+  .hb span{font-size:17px;color:#9fb3c8;white-space:nowrap}
+  .hb b{font-size:50px;line-height:1.05;color:#ffd166;letter-spacing:1px;font-variant-numeric:tabular-nums}
+  .hb b.none{font-size:22px;color:#9fb3c8;font-weight:600;line-height:2}
+  .cam{position:relative;flex:1;min-height:0;background:#000;overflow:hidden}
+  video{width:100%;height:100%;object-fit:cover;display:block}
+  .aim{position:absolute;left:6px;right:6px;top:20%;height:60%;border:5px solid rgba(255,255,255,.95);border-radius:12px;box-shadow:0 0 0 3000px rgba(0,0,0,.45);transition:border-color .1s}
+  .aim.hit{border-color:#27ae60}.aim.multi{border-color:#f2994a}
+  .tag{position:absolute;left:14px;top:4px;font-size:14px;padding:2px 8px;border-radius:6px;background:rgba(0,0,0,.55);color:#ddd}
+  .tip{position:absolute;left:12px;right:12px;bottom:12px;border-radius:12px;padding:10px 14px;font-size:19px;font-weight:700;text-align:center;display:none}
+  .tip.on{display:block}.tip.amb{background:#f2994a;color:#1b1b1b}.tip.gray{background:rgba(19,33,46,.92);color:#fff}
+  .bar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:8px 10px 0;flex:none}
+  .bar button{font-size:15px;padding:12px 4px;border-radius:12px;border:0;background:#2d4a63;color:#fff;font-weight:600}
+  .bar button.red{background:#7d2b2b}.bar button:disabled{opacity:.45}
+
+  /* หน้าจอสถานะเต็มจอ */
+  #ov{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:5}
+  #ov.on{display:flex}
+  #ov.save{background:rgba(154,106,0,.96)}#ov.ok{background:#1e8e4e}#ov.err{background:#b3261e}#ov.warn{background:#b06a00}
+  #ovI{font-size:80px;line-height:1;font-weight:800}
+  #ovT{font-size:34px;font-weight:800;margin:8px 0 12px;line-height:1.2}
+  #ovL{font-size:20px;opacity:.9}
+  #ovH{font-size:72px;font-weight:800;line-height:1.05;background:#fff;color:#1e8e4e;border-radius:16px;padding:4px 22px;margin:4px 0 14px;font-variant-numeric:tabular-nums}
+  #ov.err #ovH{color:#b3261e}#ov.save #ovH{color:#8a5a00}#ov.warn #ovH{color:#b06a00}
+  #ovH:empty,#ovL:empty{display:none}
+  #ovC{font-size:25px;font-weight:700;line-height:1.3}
+  #ovS{font-size:18px;margin-top:18px;opacity:.95;line-height:1.45;white-space:pre-line}
+  #ovBar{position:absolute;left:0;bottom:0;height:8px;background:rgba(255,255,255,.85);width:0}
   #file{display:none}
-  .ver{text-align:center;font-size:16.8px;color:#9fb0bf;line-height:1.6;margin-top:6.4em;padding:0 10px 16px}
 </style>
 </head>
 <body>
 <div id="setup" class="scr on">
-  <h1 style="display:flex;align-items:center;gap:12px"><img src="logo.png" alt="" style="width:52px;height:52px">สแกนบัตรลงคะแนน</h1>
+  <h1><img src="logo.png" alt="" style="width:52px;height:52px">สแกนบัตรลงคะแนน</h1>
   <label>1) เลือกทีม</label>
   <div class="teams">
     <button class="tbtn a" data-t="A">ทีม A</button>
     <button class="tbtn b" data-t="B">ทีม B</button>
   </div>
-  <div id="apiBox"><label>ลิงก์ Web App ของระบบ (ใส่ครั้งเดียว)</label>
-  <input id="api" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:14px;letter-spacing:0;text-align:left"></div>
-  <label>2) ใส่ PIN (4 หลัก)</label>
-  <input id="pin" type="tel" inputmode="numeric" maxlength="4" autocomplete="off">
+  <div id="pinBox"><label>2) ใส่ PIN (4 หลัก)</label>
+    <input id="pin" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" autocorrect="off" spellcheck="false"></div>
+  <div id="savedBox" class="saved" style="display:none"><span>✓ เครื่องนี้จำ PIN ไว้แล้ว</span><button id="logout" class="link" type="button">ออกจากระบบ</button></div>
   <button id="start" class="go" disabled>เริ่มสแกน</button>
-  <button id="chgApi" type="button" style="margin-top:14px;background:none;border:0;color:#7f93a5;font-size:14px;text-decoration:underline">เปลี่ยนลิงก์ระบบ</button>
   <div id="smsg" class="msg"></div>
+  <div class="ver">Developed by Apichart Wanatampitak (Committee Member) · Version 2.9</div>
 </div>
 
 <div id="scan" class="scr">
-  <div class="top"><img src="logo.png" alt="" style="width:34px;height:34px"><span id="tb" class="badge a">ทีม A</span><span id="next">กำลังโหลด…</span></div>
-  <div class="cam"><video id="v" playsinline muted autoplay></video><div id="aim" class="aim"></div>
-    <div class="hint">เล็ง QR ของช่องที่ติ๊กให้อยู่ในกรอบ</div></div>
-  <div id="res"><div id="rHouse">พร้อมสแกน</div><div id="rMain"></div><div id="rSub"></div></div>
+  <div class="top"><img src="logo.png" alt="" style="width:30px;height:30px"><span id="tb" class="badge a">ทีม A</span><span id="agd"></span></div>
+  <div class="hb"><span id="hbL"></span><b id="hbH" class="none">รอคนพิมพ์บ้านเลขที่…</b></div>
+  <div class="cam" id="cam"><video id="v" playsinline muted autoplay></video>
+    <div id="aim" class="aim"></div><div id="tag" class="tag">ให้ QR แถวที่ติ๊กอยู่ในกรอบ</div>
+    <div id="tip" class="tip"></div></div>
   <div class="bar">
     <button id="undo" class="red" disabled>ยกเลิกใบล่าสุด</button>
     <button id="photo">ถ่ายรูปแทน</button>
     <button id="back">เปลี่ยนทีม</button>
   </div>
+  <div class="ver">Developed by Apichart Wanatampitak (Committee Member) · Version 2.9</div>
   <input id="file" type="file" accept="image/*" capture="environment">
 </div>
 
-<div class="ver" id="ver">Developed by Apichart Wanatampitak (Committee Member) · Version 2.8</div>
+<div id="ov"><div id="ovI"></div><div id="ovT"></div><div id="ovL"></div><div id="ovH"></div><div id="ovC"></div><div id="ovS"></div><div id="ovBar"></div></div>
+
+<script src="zxing/zxing-reader-3.1.7.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script>
 (function(){
-  // ===== ตั้งค่า: วางลิงก์ Web App (ลงท้ายด้วย /exec) ระหว่างเครื่องหมาย '' ด้านล่าง =====
-  var API_URL = '';
-  var DEFAULT_API = 'https://script.google.com/macros/s/AKfycbyOMOoKcIShA6vWW-D0Rx39eI4GwHJY7XfOaRgxWO4jAay0qwX7NMEQF-VD-G-CutVp/exec';
-  // =========================================================================
+  // ===== ลิงก์ Web App ของระบบ (ฝังไว้ใน code ไม่มีปุ่มเปลี่ยน) =====
+  var API_URL = 'https://script.google.com/macros/s/AKfycbyOMOoKcIShA6vWW-D0Rx39eI4GwHJY7XfOaRgxWO4jAay0qwX7NMEQF-VD-G-CutVp/exec';
+  try { var qp = new URLSearchParams(location.search).get('api'); if (qp) API_URL = qp; localStorage.removeItem('vote_api'); } catch(e) {}
+  var PAGE_VERSION = '2.9', TIMEOUT_MS = 20000, HOLD_OK = 1500, HOLD_ERR = 3000, POLL_MS = 1000;
   var $ = function(id){ return document.getElementById(id); };
-  var PAGE_VERSION = '2.8';
-  function setServerVer(v){}
-  try { var qp = new URLSearchParams(location.search).get('api'); if (qp) API_URL = qp; } catch(e) {}
-  if (!API_URL) { try { API_URL = localStorage.getItem('vote_api') || ''; } catch(e) {} }
-  if (!API_URL) API_URL = DEFAULT_API;          // v1.2: ใส่ลิงก์ระบบไว้ให้แล้ว ไม่ต้องกรอก
-  // ซ่อนช่องลิงก์ไว้ กด "เปลี่ยนลิงก์ระบบ" เพื่อแก้ (เช่น Deploy ใหม่แล้วได้ลิงก์ใหม่)
-  $('apiBox').style.display = 'none'; $('api').value = API_URL;
-  $('chgApi').onclick = function(){ $('apiBox').style.display = ''; $('chgApi').style.display = 'none'; };
-  $('api').oninput = function(){ API_URL = $('api').value.trim(); refreshSetup(); };
-  // เรียก Apps Script (POST แบบ text/plain เพื่อเลี่ยง CORS preflight)
-  function api(body, ok, fail){
-    fetch(API_URL, {method:'POST', body: JSON.stringify(body), redirect:'follow'})
-      .then(function(r){ return r.json(); })
-      .then(function(r){ if (r && r.server) setServerVer(r.server); if (r && r.ok === false && body.action !== 'scan' && body.action !== 'undo') fail(new Error(r.error)); else ok(r); })
-      .catch(function(e){ fail(new Error('เชื่อมต่อระบบไม่ได้: ' + (e.message || e))); });
-  }
-  var team = '', pin = '', stream = null, running = false, busy = false;
-  var lastRead = '', readCount = 0, lockedCode = '', lockedUntilGone = 0, lastSaved = null;
-  var detector = null, canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', {willReadFrequently: true});
-  var audio = null;
 
-  try { pin = localStorage.getItem('vote_pin') || ''; team = localStorage.getItem('vote_team') || ''; } catch(e) {}
-  $('pin').value = pin;
+  // ---------- เรียก Apps Script (text/plain = ไม่มี CORS preflight) + timeout 20 วินาที ----------
+  function api(body, ok, fail){
+    var done = false, ctl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = setTimeout(function(){ if (done) return; done = true; try { ctl && ctl.abort(); } catch(e) {} fail(new Error('timeout'), true); }, TIMEOUT_MS);
+    fetch(API_URL, {method:'POST', body: JSON.stringify(body), redirect:'follow', signal: ctl ? ctl.signal : undefined})
+      .then(function(r){ return r.json(); })
+      .then(function(r){ if (done) return; done = true; clearTimeout(timer);
+        if (r && r.ok === false && body.action !== 'scan' && body.action !== 'undo') fail(new Error(r.error)); else ok(r); })
+      .catch(function(e){ if (done) return; done = true; clearTimeout(timer); fail(new Error('เชื่อมต่อระบบไม่ได้: ' + (e.message || e))); });
+  }
+
+  // ---------- ตั้งค่า: ทีม + PIN (จำไว้ในเครื่อง ไม่แสดงตัวเลข) ----------
+  var team = '', pin = '', savedPin = '';
+  try { savedPin = localStorage.getItem('vote_pin') || ''; team = localStorage.getItem('vote_team') || ''; } catch(e) {}
   function refreshSetup(){
     document.querySelectorAll('.tbtn').forEach(function(b){ b.classList.toggle('sel', b.dataset.t === team); });
-    var apiOk = /^https:\/\/script\.google\.com\/.+\/exec/.test((API_URL || '').trim());
-    $('start').disabled = !(team && apiOk && /^\d{4}$/.test($('pin').value));
+    $('pinBox').style.display = savedPin ? 'none' : ''; $('savedBox').style.display = savedPin ? 'flex' : 'none';
+    $('start').disabled = !(team && (savedPin || /^\d{4}$/.test($('pin').value)));
   }
   document.querySelectorAll('.tbtn').forEach(function(b){ b.onclick = function(){ team = b.dataset.t; refreshSetup(); }; });
-  $('pin').oninput = refreshSetup; refreshSetup();
+  $('pin').oninput = refreshSetup;
+  $('logout').onclick = function(){ savedPin = ''; try { localStorage.removeItem('vote_pin'); } catch(e) {} $('pin').value = ''; $('smsg').textContent = 'ออกจากระบบแล้ว ใส่ PIN ใหม่เมื่อจะใช้งาน'; refreshSetup(); };
+  refreshSetup();
 
+  // ---------- เสียง ----------
+  var audio = null;
+  function tone(f, f2, t, d, v, type, at, lp){
+    var a = audio, o = a.createOscillator(), g = a.createGain(), s = a.currentTime + t, n = g;
+    o.type = type; o.frequency.setValueAtTime(f, s); if (f2) o.frequency.exponentialRampToValueAtTime(f2, s + d * .7);
+    g.gain.setValueAtTime(.0001, s); g.gain.exponentialRampToValueAtTime(v, s + at); g.gain.exponentialRampToValueAtTime(.0001, s + d);
+    o.connect(g); if (lp) { var fl = a.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = lp; g.connect(fl); n = fl; }
+    n.connect(a.destination); o.start(s); o.stop(s + d + .03);
+  }
   function beep(ok){
     try {
       audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-      // ok=true: เสียง "ติ๊ง" แบบตอบถูก (โน้ตสูงขึ้น 2 ตัว เสียงกังวาน) / ok=false: เสียงเตือนต่ำ "บี๊บ บี๊บ"
-      var tones = ok ? [[1318.5,0,.18,'sine'],[2637,0,.12,'sine'],[1760,.11,.55,'sine'],[3520,.11,.3,'sine']]
-                     : [[220,0,.32,'square'],[175,.38,.45,'square']];
-      tones.forEach(function(t){
-        var o = audio.createOscillator(), g = audio.createGain();
-        o.type = t[3]; o.frequency.value = t[0];
-        var vol = t[0] > 2000 ? .12 : .38;
-        g.gain.setValueAtTime(.0001, audio.currentTime + t[1]); g.gain.exponentialRampToValueAtTime(vol, audio.currentTime + t[1] + .008);
-        g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + t[1] + t[2]);
-        o.connect(g); g.connect(audio.destination); o.start(audio.currentTime + t[1]); o.stop(audio.currentTime + t[1] + t[2] + .02);
-      });
+      if (ok) [[1318.5,0,.18],[2637,0,.12],[1760,.11,.55],[3520,.11,.3]].forEach(function(x){ tone(x[0], 0, x[1], x[2], x[0] > 2000 ? .12 : .38, 'sine', .008); });
+      else { tone(659, 0, 0, .16, .2, 'triangle', .012, 2200); tone(440, 0, .15, .26, .2, 'triangle', .012, 2200); }   // E2: สองโน้ตลง นุ่ม ๆ
     } catch(e) {}
-    try { navigator.vibrate && navigator.vibrate(ok ? 120 : [300,120,300]); } catch(e) {}
+    try { navigator.vibrate && navigator.vibrate(ok ? 80 : [200,100,200]); } catch(e) {}
   }
-  function show(cls, house, main, sub, longMain){ $('res').className = cls; $('rHouse').textContent = house; $('rMain').textContent = main; $('rMain').className = longMain ? 'long' : ''; $('rSub').textContent = sub; $('rSub').style.whiteSpace = 'pre-line'; }
 
+  // ---------- หน้าจอสถานะเต็มจอ ----------
+  var state = 'idle', holdTimer = null;     // idle = รับสแกน, save = กำลังบันทึก, hold = แสดงผล (กล้องไม่รับใบใหม่)
+  function overlay(cls, icon, title, label, house, choice, sub, hold){
+    clearTimeout(holdTimer);
+    var ov = $('ov'); ov.className = 'on ' + cls;
+    $('ovI').textContent = icon; $('ovT').textContent = title; $('ovL').textContent = label || ''; $('ovH').textContent = house || '';
+    $('ovC').textContent = choice || ''; $('ovS').textContent = sub || '';
+    var bar = $('ovBar'); bar.style.transition = 'none'; bar.style.width = hold ? '100%' : '0';
+    if (hold) {
+      state = 'hold';
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){ bar.style.transition = 'width ' + hold + 'ms linear'; bar.style.width = '0'; }); });
+      holdTimer = setTimeout(function(){ ov.className = ''; state = 'idle'; poll(); }, hold);
+    } else state = 'save';
+  }
+
+  // ---------- เริ่ม / หยุด ----------
+  var wake = null;
+  function keepAwake(){ try { navigator.wakeLock && navigator.wakeLock.request('screen').then(function(w){ wake = w; }).catch(function(){}); } catch(e) {} }
   $('start').onclick = function(){
-    pin = $('pin').value; $('start').disabled = true; $('smsg').textContent = 'กำลังตรวจ PIN…';
+    pin = savedPin || $('pin').value; $('start').disabled = true; $('smsg').textContent = 'กำลังตรวจ PIN…';
     try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch(e) {}
-    api({action:'pending', team:team, pin:pin}, function(){
-      try { localStorage.setItem('vote_pin', pin); localStorage.setItem('vote_team', team); localStorage.setItem('vote_api', API_URL); } catch(e) {}
-      $('smsg').textContent = '';
+    api({action:'pending', team:team, pin:pin}, function(r){
+      try { localStorage.setItem('vote_pin', pin); localStorage.setItem('vote_team', team); } catch(e) {}
+      savedPin = pin; $('pin').value = ''; $('smsg').textContent = '';
       $('tb').textContent = 'ทีม ' + team; $('tb').className = 'badge ' + team.toLowerCase();
       $('setup').classList.remove('on'); $('scan').classList.add('on');
-      startCam(); poll();
-    }, function(e){ $('smsg').textContent = e.message; refreshSetup(); });
+      showPending(r.data || {}); startCam(); poll(); keepAwake();
+    }, function(e){
+      if (/PIN/.test(e.message)) { savedPin = ''; try { localStorage.removeItem('vote_pin'); } catch(x) {} }
+      $('smsg').textContent = e.message === 'timeout' ? 'ระบบตอบช้า ลองใหม่' : e.message; refreshSetup();
+    });
   };
-  $('back').onclick = function(){ stopCam(); $('scan').classList.remove('on'); $('setup').classList.add('on'); refreshSetup(); };
+  $('back').onclick = function(){ stopCam(); clearTimeout(pollTimer); $('scan').classList.remove('on'); $('setup').classList.add('on'); refreshSetup(); };
 
+  // ---------- กล้อง + ตัวอ่าน QR ----------
+  var stream = null, running = false, detector = null, zx = null;
+  var canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', {willReadFrequently: true});
+  try {
+    if (window.ZXingWASM) {
+      var pr = ZXingWASM.prepareZXingModule({ overrides: { locateFile: function(path, prefix){ return /\.wasm$/.test(path) ? 'zxing/zxing_reader-3.1.7.wasm' : prefix + path; } }, fireImmediately: true });
+      if (pr && pr.then) pr.then(function(){ zx = ZXingWASM; }).catch(function(){ zx = null; });
+    }
+  } catch(e) {}
   function startCam(){
     if ('BarcodeDetector' in window) { try { detector = new BarcodeDetector({formats:['qr_code']}); } catch(e) { detector = null; } }
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { camFail('เบราว์เซอร์นี้เปิดกล้องสดไม่ได้'); return; }
-    navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}, width:{ideal:1280}, height:{ideal:720}}, audio:false})
-      .then(function(s){ stream = s; $('v').srcObject = s; $('v').play(); running = true; requestAnimationFrame(loop); })
-      .catch(function(e){ camFail('เปิดกล้องไม่ได้ (' + e.name + ')'); });
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { tip('gray', 'เบราว์เซอร์นี้เปิดกล้องสดไม่ได้ ใช้ปุ่ม "ถ่ายรูปแทน"'); return; }
+    navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}, width:{ideal:1920}, height:{ideal:1080}}, audio:false})
+      .then(function(s){
+        stream = s; var v = $('v'); v.srcObject = s; v.play(); running = true; layoutAim(); setTimeout(loop, 300);
+        try { var tr = s.getVideoTracks()[0], cap = tr.getCapabilities ? tr.getCapabilities() : {};
+              if (cap.focusMode && cap.focusMode.indexOf('continuous') >= 0) tr.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(function(){}); } catch(e) {}
+      })
+      .catch(function(e){ tip('gray', 'เปิดกล้องไม่ได้ (' + e.name + ') ใช้ปุ่ม "ถ่ายรูปแทน"'); });
   }
   function stopCam(){ running = false; if (stream) stream.getTracks().forEach(function(t){ t.stop(); }); stream = null; }
-  function camFail(m){ show('warn', m, 'ใช้ปุ่ม "ถ่ายรูปแทน"', 'กดปุ่มแล้วถ่ายรูปให้ QR ที่ติ๊กอยู่กลางภาพ'); }
+  // กรอบ: กว้างเต็มจอ สูง 3/4 ของความกว้าง (ราว 1.5 แถวของบัตรเมื่อถือให้ QR เต็มกรอบ) ไม่เกิน 82% ของพื้นที่กล้อง
+  function layoutAim(){
+    var cam = $('cam'), W = cam.clientWidth - 12, H = cam.clientHeight; if (!H) return;
+    var h = Math.round(Math.min(W * 0.75, H * 0.82)), top = Math.round((H - h) / 2);
+    $('aim').style.top = top + 'px'; $('aim').style.height = h + 'px'; $('tag').style.top = Math.max(4, top - 28) + 'px';
+  }
+  window.addEventListener('resize', layoutAim);
 
-  // ตัดเฉพาะกรอบเล็งกลางภาพ เพื่อไม่ให้อ่าน QR ข้างเคียงบนบัตร
   function cropFromVideo(){
     var v = $('v'), vw = v.videoWidth, vh = v.videoHeight; if (!vw) return null;
     var box = $('aim').getBoundingClientRect(), cam = v.getBoundingClientRect();
     var scale = Math.max(cam.width / vw, cam.height / vh);           // object-fit: cover
     var ox = (vw * scale - cam.width) / 2, oy = (vh * scale - cam.height) / 2;
-    var sx = (box.left - cam.left + ox) / scale, sy = (box.top - cam.top + oy) / scale, sw = box.width / scale;
-    var out = Math.min(480, Math.round(sw));
-    canvas.width = canvas.height = out;
-    ctx.drawImage(v, sx, sy, sw, sw, 0, 0, out, out);
+    var sx = (box.left - cam.left + ox) / scale, sy = (box.top - cam.top + oy) / scale, sw = box.width / scale, sh = box.height / scale;
+    var k = Math.min(1, 960 / sw);
+    canvas.width = Math.round(sw * k); canvas.height = Math.round(sh * k);
+    ctx.drawImage(v, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
     return canvas;
   }
-  function decodeCanvas(c){
-    var img = ctx.getImageData(0, 0, c.width, c.height);
-    var r = jsQR(img.data, img.width, img.height, {inversionAttempts: 'dontInvert'});
-    return r ? r.data : '';
+  // อ่าน QR ทุกอันในภาพ -> รายการข้อความ (ไม่ซ้ำ)
+  function uniq(a){ var o = []; a.forEach(function(t){ t = (t || '').trim(); if (t && o.indexOf(t) < 0) o.push(t); }); return o; }
+  function decode(c){
+    if (zx) {
+      var img = ctx.getImageData(0, 0, c.width, c.height);
+      return zx.readBarcodes(img, {formats:['QRCode'], maxNumberOfSymbols:4, tryHarder:true})
+        .then(function(r){ return uniq(r.filter(function(x){ return x.isValid !== false; }).map(function(x){ return x.text; })); });
+    }
+    if (detector) return detector.detect(c).then(function(r){ return uniq(r.map(function(x){ return x.rawValue; })); });
+    var im = ctx.getImageData(0, 0, c.width, c.height), r = window.jsQR ? jsQR(im.data, im.width, im.height, {inversionAttempts: 'dontInvert'}) : null;
+    return Promise.resolve(r ? [r.data] : []);
   }
+  var lastT = 0;
   function loop(){
     if (!running) return;
-    var c = cropFromVideo();
-    var done = function(txt){ onRead(txt || ''); setTimeout(function(){ requestAnimationFrame(loop); }, 90); };
-    if (!c || busy) { done(''); return; }
-    if (detector) detector.detect(c).then(function(r){ done(r && r[0] ? r[0].rawValue : ''); }).catch(function(){ detector = null; done(decodeCanvas(c)); });
-    else done(decodeCanvas(c));
+    var now = Date.now(), wait = Math.max(0, 60 - (now - lastT)); lastT = now;
+    var next = function(){ setTimeout(function(){ requestAnimationFrame(loop); }, wait); };
+    if (state !== 'idle') { next(); return; }
+    var c = cropFromVideo(); if (!c) { next(); return; }
+    decode(c).then(function(list){ onRead(list); next(); }).catch(function(){ onRead([]); next(); });
   }
-  function onRead(txt){
-    txt = (txt || '').trim();
-    $('aim').classList.toggle('hit', !!txt);
-    var now = Date.now();
-    if (lockedCode) {                     // รอให้บัตรที่สแกนแล้วออกจากกรอบก่อน
-      if (txt === lockedCode) { lockedUntilGone = now; return; }
-      if (now - lockedUntilGone < 900 && !txt) return;
+
+  // ---------- ตัดสินใจจากผลอ่าน ----------
+  var lastRead = '', readCount = 0, lockedCode = '', lockedSeen = 0, tipAt = 0, pend = {}, lastSaved = null;
+  function tip(cls, t){ var el = $('tip'); if (!t) { el.className = 'tip'; return; } el.className = 'tip on ' + cls; el.textContent = t; tipAt = Date.now(); }
+  function onRead(list){
+    var now = Date.now(), aim = $('aim');
+    if (state !== 'idle') return;
+    if (list.length >= 2) {                   // เห็น QR ครบมากกว่า 1 อัน: ไม่เดา ไม่บันทึก ไม่มีเสียง
+      readCount = 0; lastRead = '';
+      aim.className = 'aim multi'; tip('amb', '✋ เห็น QR ' + list.length + ' อัน · ขยับมือถือเข้าใกล้บัตร ให้เหลือแถวที่ติ๊กแถวเดียว');
+      return;
+    }
+    var txt = list[0] || '';
+    aim.className = 'aim' + (txt ? ' hit' : '');
+    if (now - tipAt > 900) tip('', '');
+    if (lockedCode) {                         // รอให้บัตรที่เพิ่งสแกนออกจากกรอบก่อน (กันอ่านใบเดิมซ้ำ)
+      if (txt === lockedCode) { lockedSeen = now; return; }
+      if (now - lockedSeen < 900) return;
       lockedCode = '';
     }
     if (!txt) { readCount = 0; lastRead = ''; return; }
+    if (!/^\d{1,3}-\d$/.test(txt)) { tip('gray', 'QR นี้ไม่ใช่บัตรลงคะแนน'); readCount = 0; return; }
     if (txt === lastRead) readCount++; else { lastRead = txt; readCount = 1; }
-    if (readCount >= 2 && !busy) { readCount = 0; submit(txt); }   // อ่านได้ค่าเดิม 2 ครั้งติดกันจึงบันทึก
+    if (readCount < 2) return;                // อ่านได้ค่าเดิม 2 ครั้งติดกันจึงบันทึก
+    readCount = 0;
+    if (!pend.waiting) { tip('gray', 'ยังไม่มีบ้านเลขที่รอสแกน · ให้คนโน้ตบุ๊กพิมพ์บ้านเลขที่ก่อน'); poll(); return; }
+    submit(txt);
   }
+
+  function choiceText(r){ return r.choice || r.code; }
   function submit(code){
-    busy = true; lockedCode = code; lockedUntilGone = Date.now();
-    show('', 'กำลังบันทึก…', code, '');
+    lockedCode = code; lockedSeen = Date.now(); tip('', '');
+    var house = pend.house || '';
+    overlay('save', '⏳', 'อ่านได้ ' + code + ' · กำลังบันทึก…', 'บ้านเลขที่', house, '', 'เอาบัตรออกจากกล้องได้เลย\nรอจนขึ้นสีเขียวก่อนสแกนใบถัดไป', 0);
     api({action:'scan', team:team, code:code, pin:pin}, function(r){
-      busy = false;
-      if (r.dup) {        // v1.2: บ้านเดียวกัน + วาระเดียวกัน สแกนไปแล้ว -> ระบบไม่บันทึก
+      pend = {};
+      if (r.dup) {
         beep(false);
-        show('dup', '⛔ Scan ซ้ำ ไม่บันทึก', 'บ้านเลขที่ ' + r.house + ' Scan ไปแล้วในวาระนี้',
-             'วาระ ' + r.agenda + ' (บันทึกไว้แล้วที่ ' + r.where + ')\nแยกบัตรใบนี้ไว้ ถ้าจะใช้ใบนี้แทน ให้ลบรายการเดิมในชีตก่อน แล้วสแกนใหม่' +
-             (r.cleared ? '\nบ้านเลขที่ที่พิมพ์ไว้ถูกลบออกแล้ว พิมพ์บ้านเลขที่ใบถัดไปได้เลย' : ''), true);
-        poll(); return;
+        overlay('err', '⛔', 'สแกนซ้ำ ไม่บันทึก', 'บ้านเลขที่', r.house, 'ลงในวาระ ' + r.agenda + ' ไปแล้ว (' + r.where + ')',
+          'แยกบัตรใบนี้ไว้ · บ้านเลขที่ที่พิมพ์ไว้ถูกล้างแล้ว\nพิมพ์บ้านเลขที่ใบถัดไปได้เลย', HOLD_ERR);
+        return;
       }
-      if (r.wrongAgenda) { beep(false); show('dup', '⛔ ผิดวาระ ไม่บันทึก', 'บัตรนี้เป็นวาระ ' + r.agenda, r.error + '\nแยกบัตรใบนี้ไว้ แล้วสแกนบัตรของวาระที่กำลังนับ', true); poll(); return; }
-      if (!r.ok) { beep(false); show('err', 'ไม่บันทึก', 'ตรวจสอบ', r.error); return; }
+      if (r.wrongAgenda) { beep(false); overlay('err', '⛔', 'ผิดวาระ ไม่บันทึก', 'บัตรนี้เป็นวาระ', r.agenda, '', r.error + '\nแยกบัตรใบนี้ไว้', HOLD_ERR); return; }
+      if (!r.ok) { beep(false); overlay('err', '⛔', 'ไม่บันทึก', '', '', '', r.error || 'เกิดข้อผิดพลาด', HOLD_ERR); return; }
       lastSaved = r; $('undo').disabled = false;
-      var warn = !r.known || /ซ้ำ|ผิด/.test(r.status);
+      if (!r.known || /ซ้ำ|ผิด/.test(r.status || '')) {
+        beep(false);
+        overlay('warn', '⚠', 'บันทึกแล้ว แต่ต้องตรวจสอบ', 'บ้านเลขที่', r.house, 'วาระ ' + r.agenda + ' · ' + choiceText(r), r.known ? r.status : 'ไม่พบบ้านเลขที่ในทะเบียน', HOLD_ERR);
+        return;
+      }
       beep(true);
-      show(warn ? 'warn' : 'ok', warn ? '⚠ บันทึกแล้ว แต่ต้องตรวจสอบ' : '✓ บันทึกสำเร็จ', r.agenda + '  ' + shortChoice(r.choice),
-           'บ้าน ' + r.house + '  (ลำดับ ' + r.no + ')\n' + r.choice + (warn ? '\n⚠ ' + (r.known ? r.status : 'ไม่พบบ้านเลขที่ในทะเบียน') : ''));
-      poll();
-    }, function(e){ busy = false; lockedCode = ''; beep(false); show('err', 'ส่งข้อมูลไม่สำเร็จ', 'ลองใหม่', e.message); });
+      overlay('ok', '✓', 'บันทึกสำเร็จ', 'บ้านเลขที่', r.house, 'วาระ ' + r.agenda + ' · ' + choiceText(r), 'ตรวจว่าตรงกับเลขบ้านที่เขียนบนบัตร', HOLD_OK);
+    }, function(e, isTimeout){
+      beep(false); lockedCode = '';
+      if (isTimeout) overlay('err', '⌛', 'ระบบตอบช้า', 'บ้านเลขที่', house, 'ยังไม่แน่ใจว่าบันทึกหรือไม่',
+        'ดูในชีตว่าบ้านนี้มีผลแล้วหรือยัง\nถ้ายังไม่มี ให้สแกนใบนี้ใหม่ (ถ้ามีแล้ว ระบบจะกันซ้ำให้)', HOLD_ERR);
+      else overlay('err', '⛔', 'ส่งข้อมูลไม่สำเร็จ', 'บ้านเลขที่', house, 'ให้สแกนใบนี้ใหม่', e.message, HOLD_ERR);
+    });
   }
-  function shortChoice(c){
-    if (/^ตัวเลือกที่\s*(\d)/.test(c)) return 'ตัวเลือก ' + c.match(/^ตัวเลือกที่\s*(\d)/)[1];
-    return c.replace('ในหลักการ', '');
-  }
+
   $('undo').onclick = function(){
-    if (!lastSaved) return;
+    if (!lastSaved || state !== 'idle') return;
     var s = lastSaved; $('undo').disabled = true;
-    api({action:'undo', team:team, row:s.row, code:s.code, append:s.append, pin:pin}, function(r){
-      if (r.ok) { lastSaved = null; show('warn', 'ยกเลิกแล้ว', 'บ้าน ' + s.house, 'ลบผล ' + s.agenda + ' ' + shortChoice(s.choice) + ' แล้ว สแกนใบนี้ใหม่ได้'); }
-      else { $('undo').disabled = false; show('err', 'ยกเลิกไม่ได้', '', r.error); }
-      poll();
-    }, function(e){ $('undo').disabled = false; show('err', 'ยกเลิกไม่สำเร็จ', '', e.message); });
+    api({action:'undo', team:team, row:s.row, code:s.code, append:false, pin:pin}, function(r){
+      if (r.ok) { lastSaved = null; overlay('warn', '↩', 'ยกเลิกใบล่าสุดแล้ว', 'บ้านเลขที่', s.house, 'ลบผลวาระ ' + s.agenda + ' แล้ว', 'สแกนบัตรของบ้านนี้ใหม่ได้', HOLD_ERR); }
+      else { $('undo').disabled = false; beep(false); overlay('err', '⛔', 'ยกเลิกไม่ได้', '', '', '', r.error, HOLD_ERR); }
+    }, function(e){ $('undo').disabled = false; beep(false); overlay('err', '⛔', 'ยกเลิกไม่สำเร็จ', '', '', '', e.message === 'timeout' ? 'ระบบตอบช้า' : e.message, HOLD_ERR); });
   };
 
-  // โหมดสำรอง: ถ่ายรูป
-  $('photo').onclick = function(){ $('file').value = ''; $('file').click(); };
+  // ---------- โหมดสำรอง: ถ่ายรูป (ต้องมี QR ครบอันเดียวในภาพ) ----------
+  $('photo').onclick = function(){ if (state === 'idle') { $('file').value = ''; $('file').click(); } };
   $('file').onchange = function(){
     var f = this.files && this.files[0]; if (!f) return;
     var img = new Image();
     img.onload = function(){
-      var s = Math.min(img.width, img.height) * 0.5, out = Math.min(900, Math.round(s));
-      canvas.width = canvas.height = out;
-      ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, out, out);
-      var t = decodeCanvas(canvas);
-      if (!t) { beep(false); show('err', 'อ่าน QR ไม่ได้', 'ถ่ายใหม่', 'ให้ QR ที่ติ๊กอยู่กลางภาพ ไม่เบลอ'); return; }
-      lockedCode = ''; submit(t);
+      var k = Math.min(1, 1600 / Math.max(img.width, img.height));
+      canvas.width = Math.round(img.width * k); canvas.height = Math.round(img.height * k);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      decode(canvas).then(function(list){
+        if (list.length !== 1) { beep(false); overlay('err', '📷', list.length ? 'เห็น QR ' + list.length + ' อัน' : 'อ่าน QR ไม่ได้', '', '', '',
+          list.length ? 'ถ่ายใกล้ ๆ ให้เห็นเฉพาะ QR แถวที่ติ๊ก' : 'ถ่ายใหม่ให้ QR ชัด ไม่เบลอ', HOLD_ERR); return; }
+        if (!pend.waiting) { beep(false); overlay('err', '⛔', 'ยังไม่มีบ้านเลขที่รอสแกน', '', '', '', 'ให้คนโน้ตบุ๊กพิมพ์บ้านเลขที่ก่อน', HOLD_ERR); return; }
+        lockedCode = ''; submit(list[0]);
+      });
     };
     img.src = URL.createObjectURL(f);
   };
 
-  var pollTimer = null;
+  // ---------- บ้านที่รอสแกน (ดึงทุก 1 วินาที) ----------
+  var pollTimer = null, polling = false;
+  function showPending(p){
+    pend = p || {};
+    if (pend.waiting) { $('hbL').textContent = 'รอสแกน'; $('hbH').textContent = pend.house; $('hbH').className = ''; }
+    else { $('hbL').textContent = ''; $('hbH').textContent = 'รอคนพิมพ์บ้านเลขที่…'; $('hbH').className = 'none'; }
+    $('agd').textContent = pend.agenda ? 'วาระ ' + pend.agenda : '';
+  }
   function poll(){
     clearTimeout(pollTimer);
-    if (!$('scan').classList.contains('on')) return;
+    if (!$('scan').classList.contains('on') || document.hidden) return;
+    if (state === 'save' || polling) { pollTimer = setTimeout(poll, POLL_MS); return; }
+    polling = true;
     api({action:'pending', team:team, pin:pin}, function(res){
-      var p = res.data || {};
-      var n = $('next'); n.textContent = ''; if (p.waiting) { n.appendChild(document.createTextNode('รอสแกน: ')); var b = document.createElement('b'); b.textContent = p.house; n.appendChild(b); if (p.agenda) n.appendChild(document.createTextNode(' · วาระ ' + p.agenda)); } else n.textContent = 'รอคนพิมพ์บ้านเลขที่…';
-      pollTimer = setTimeout(poll, 2500);
-    }, function(){ pollTimer = setTimeout(poll, 5000); });
+      polling = false; if (state !== 'save') showPending(res.data || {});
+      pollTimer = setTimeout(poll, POLL_MS);
+    }, function(){ polling = false; pollTimer = setTimeout(poll, 3000); });
   }
-  document.addEventListener('visibilitychange', function(){ if (document.hidden) stopCam(); else if ($('scan').classList.contains('on') && !stream) startCam(); });
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden) stopCam();
+    else if ($('scan').classList.contains('on')) { if (!stream) startCam(); poll(); keepAwake(); }
+  });
 })();
 </script>
 </body>

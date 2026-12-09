@@ -8,56 +8,61 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
+  /* v2.9: ทุกอย่างอยู่ในจอเดียว ไม่ต้องเลื่อน (ขนาดตัวอักษรย่อ/ขยายตามความสูงจอ) */
   *{box-sizing:border-box}
-  body{margin:0;font-family:"Sarabun",system-ui,sans-serif;background:#eef2f6;color:#13222f}
-  .top{background:#fff;border-bottom:6px solid #f47b20;display:flex;align-items:center;gap:14px;padding:8px 20px}
-  .top img{width:100px;height:100px}.top h1{font-size:46px;margin:0;flex:1;line-height:1.25}
-  .top .pt{color:#f47b20;font-weight:800;font-size:40px}
-  .kpi{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:12px;padding:14px 20px 10px}
-  .k{background:#fff;border-radius:12px;padding:8px 18px 10px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-  .k small{color:#3d4f60;font-size:24px;font-weight:800;display:block;line-height:1.3}.k b{font-size:58px;font-weight:800;line-height:1.15}.k b span{font-size:30px;color:#3d4f60}
-  .k .sub{font-size:20px;color:#3d4f60;font-weight:600}
-  .qb{margin:0 20px 14px;border-radius:14px;padding:10px 22px 34px;display:grid;grid-template-columns:auto 1fr;gap:2px 18px;align-items:center}
-  .qb .ic{font-size:60px;line-height:1}.qb .t{font-size:40px;font-weight:800;line-height:1.3}.qb .d{font-size:24px;font-weight:600}
+  html,body{height:100%}
+  body{margin:0;font-family:"Sarabun",system-ui,sans-serif;background:#eef2f6;color:#13222f;display:flex;flex-direction:column;overflow:hidden}
+  .top{background:#fff;border-bottom:5px solid #f47b20;display:flex;align-items:center;gap:12px;padding:4px 18px;flex:none}
+  .top img{width:clamp(44px,7.5vh,90px);height:clamp(44px,7.5vh,90px)}.top h1{font-size:clamp(24px,4.4vh,44px);margin:0;flex:1;line-height:1.2}
+  .top .pt{color:#f47b20;font-weight:800;font-size:clamp(22px,3.8vh,38px);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .kpi{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:10px;padding:8px 18px 6px;flex:none}
+  .k{background:#fff;border-radius:12px;padding:4px 16px 6px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .k small{color:#3d4f60;font-size:clamp(15px,2.3vh,24px);font-weight:800;display:block;line-height:1.25}
+  .k b{font-size:clamp(30px,5.6vh,58px);font-weight:800;line-height:1.1}.k b span{font-size:clamp(18px,2.8vh,30px);color:#3d4f60}
+  .k .sub{font-size:clamp(13px,1.9vh,20px);color:#3d4f60;font-weight:600;line-height:1.3}
+  .qb{margin:0 18px 8px;border-radius:12px;padding:4px 18px 20px;display:grid;grid-template-columns:auto 1fr;gap:0 14px;align-items:center;flex:none}
+  .qb .ic{font-size:clamp(30px,4.6vh,52px);line-height:1}.qb .t{font-size:clamp(22px,3.6vh,38px);font-weight:800;line-height:1.25}.qb .d{font-size:clamp(14px,2.1vh,22px);font-weight:600;line-height:1.3}
   .qb.no{background:#fff4e5;border:3px solid #f0a040;color:#8a4b00}.qb.yes{background:#12a150;color:#fff;border:3px solid #0b7a3b}
-  .pb{grid-column:1/3;position:relative;height:22px;background:rgba(0,0,0,.12);border-radius:9px;margin-top:6px}
-  .pb i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;max-width:100%}.no .pb i{background:#f0a040}.yes .pb i{background:#fff}
-  .pb s{position:absolute;left:20%;top:-5px;bottom:-5px;width:4px;background:#13222f}
-  .pb u{position:absolute;left:20%;top:22px;font-size:18px;font-weight:800;text-decoration:none;transform:translateX(-50%);white-space:nowrap}
-  .main{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;padding:0 20px}
-  .card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-  .search{display:flex;gap:8px;align-items:center;border:3px solid #2f80ed;border-radius:12px;padding:4px 12px}
-  .search input{flex:1;border:0;outline:0;font:inherit;font-size:28px;font-weight:800;letter-spacing:1px;min-width:0}
+  .pb{grid-column:1/3;position:relative;height:14px;background:rgba(0,0,0,.12);border-radius:7px;margin-top:4px}
+  .pb i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;max-width:100%}.no .pb i{background:#f0a040}.yes .pb i{background:#fff}
+  .pb s{position:absolute;left:20%;top:-4px;bottom:-4px;width:4px;background:#13222f}
+  .pb u{position:absolute;left:20%;top:13px;font-size:14px;font-weight:800;text-decoration:none;transform:translateX(-50%);white-space:nowrap}
+  .main{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;padding:0 18px;flex:1;min-height:0}
+  .card{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.08);min-height:0;display:flex;flex-direction:column}
+  .search{display:flex;gap:8px;align-items:center;border:3px solid #2f80ed;border-radius:12px;padding:2px 12px;flex:none}
+  .search input{flex:1;border:0;outline:0;font:inherit;font-size:clamp(22px,3.4vh,30px);font-weight:800;letter-spacing:1px;min-width:0}
   .search button{border:0;background:none;color:#999;font-size:18px;cursor:pointer}
-  .hint{color:#6b7c8c;font-size:14px;margin:6px 2px 10px}
-  #list{max-height:calc(100vh - 360px);min-height:200px;overflow:auto}
-  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;border:2px solid #e3e9ef;margin-bottom:8px;font-size:18px;cursor:pointer}
+  .hint{color:#6b7c8c;font-size:13px;margin:4px 2px 6px;flex:none}
+  #list{flex:1;min-height:0;overflow:auto}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 12px;border-radius:10px;border:2px solid #e3e9ef;margin-bottom:6px;font-size:18px;cursor:pointer}
   .row:hover{border-color:#9cc0f5}.row.sel{border-color:#2f80ed;background:#eaf2fe}.row.done{background:#f3f5f7;color:#8a98a6}
-  .row .h{font-weight:800;font-size:22px;white-space:nowrap}.row .nm{font-size:17px;color:#33475b;margin-left:10px}
+  .row .h{font-weight:800;font-size:22px;white-space:nowrap}.row .nm{font-size:18px;color:#33475b;margin-left:10px}
   .row.done .nm{color:#8a98a6}.row .s{color:#6b7c8c;font-size:15px;white-space:nowrap}
   .tag{font-size:14px;padding:3px 8px;border-radius:6px;background:#d9ead3;color:#1e6b33;white-space:nowrap}
-  .empty{color:#6b7c8c;padding:20px;text-align:center}
-  .big{font-size:40px;font-weight:800}
-  .owner{font-size:24px;font-weight:800;background:#fff7ef;border-left:6px solid #f47b20;padding:8px 12px;border-radius:8px;margin:4px 0 6px}
-  .sub{color:#5b6b7a;font-size:16px;margin-bottom:14px}
-  .cb{display:flex;align-items:center;gap:14px;border:3px solid #d0d9e2;border-radius:14px;padding:12px 16px;font-size:24px;font-weight:800;margin-bottom:10px;cursor:pointer}
-  .cb .box{width:34px;height:34px;flex:none;border:3px solid #6b7c8c;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff}
+  .empty{color:#6b7c8c;padding:16px;text-align:center}
+  #detail{overflow:auto}
+  .big{font-size:clamp(26px,4.2vh,40px);font-weight:800;line-height:1.2}
+  .owner{font-size:clamp(19px,2.9vh,26px);font-weight:800;background:#fff7ef;border-left:6px solid #f47b20;padding:4px 12px;border-radius:8px;margin:4px 0}
+  .sub{color:#5b6b7a;font-size:15px;margin-bottom:8px}
+  .cbs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .cb{display:flex;align-items:center;gap:12px;border:3px solid #d0d9e2;border-radius:14px;padding:8px 12px;font-size:clamp(18px,2.7vh,24px);font-weight:800;cursor:pointer;line-height:1.2}
+  .cb .box{width:32px;height:32px;flex:none;border:3px solid #6b7c8c;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff}
   .cb.on{border-color:#12a150;background:#e8f7ee}.cb.on .box{background:#12a150;border-color:#12a150}
-  .cb small{display:block;font-size:14px;font-weight:400;color:#5b6b7a}
-  .btn{width:100%;font:inherit;font-size:26px;font-weight:800;padding:14px;border:0;border-radius:14px;background:#12a150;color:#fff;margin-top:6px;cursor:pointer}
+  .cb small{display:block;font-size:13px;font-weight:400;color:#5b6b7a}
+  .btn{width:100%;font:inherit;font-size:clamp(22px,3.3vh,28px);font-weight:800;padding:10px;border:0;border-radius:14px;background:#12a150;color:#fff;margin-top:10px;cursor:pointer}
   .btn:disabled{opacity:.45;cursor:default}.btn.red{background:#c0392b}.btn.gray{background:#8a98a6}
-  .msg{margin-top:12px;border-radius:12px;padding:12px 14px;font-size:20px;font-weight:800;display:none}
+  .msg{margin-top:8px;border-radius:12px;padding:8px 14px;font-size:clamp(17px,2.5vh,22px);font-weight:800;display:none}
   .msg.ok{display:block;background:#12a150;color:#fff}.msg.err{display:block;background:#c0392b;color:#fff}
-  .note{font-size:13px;color:#6b7c8c;margin:-4px 0 6px}
-  .placeholder{color:#8a98a6;font-size:20px;text-align:center;padding:60px 10px}
-  .last{margin:14px 20px;background:#fff;border-radius:12px;padding:10px 16px;font-size:15px;color:#33475b}
+  .placeholder{color:#8a98a6;font-size:20px;text-align:center;padding:30px 10px}
+  .bot{display:flex;align-items:center;gap:14px;padding:6px 18px 8px;flex:none;font-size:14px;color:#33475b}
+  .last{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .last b{color:#12a150}
-  .foot{text-align:center;color:#6b7c8c;font-size:19.6px;line-height:1.6;margin-top:6.4em;padding:0 10px 16px}
+  .foot{color:#6b7c8c;font-size:13px;white-space:nowrap}
+  .out{border:1px solid #c9d3dd;background:#fff;color:#5b6b7a;border-radius:8px;padding:3px 10px;font:inherit;font-size:13px;cursor:pointer}
   #setup{position:fixed;inset:0;background:rgba(15,26,36,.85);display:none;align-items:center;justify-content:center;z-index:9}
   #setup .box{background:#fff;border-radius:16px;padding:24px;width:min(420px,92vw)}
-  #setup input{width:100%;font-size:30px;padding:8px;text-align:center;letter-spacing:8px;border:2px solid #c9d3dd;border-radius:10px}
-  #setup .u{font-size:13px;letter-spacing:0;text-align:left;margin-top:8px;display:none}
-  @media (max-width:860px){.kpi{grid-template-columns:1fr 1fr}.main{grid-template-columns:1fr}#list{max-height:none}}
+  #setup input{width:100%;font-size:30px;padding:8px;text-align:center;letter-spacing:10px;border:2px solid #c9d3dd;border-radius:10px;-webkit-text-security:disc}
+  @media (max-width:860px){body{overflow:auto;display:block}.kpi{grid-template-columns:1fr 1fr}.main{grid-template-columns:1fr}#list{max-height:50vh}.bot{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -80,25 +85,26 @@
   </div>
   <div class="card" id="detail"><div class="placeholder">ค้นหาแล้วเลือกบ้านทางซ้าย</div></div>
 </div>
-<div class="last" id="last">ล่าสุด: -</div>
-<div class="foot">Developed by Apichart Wanatampitak (Committee Member) · Version 2.8</div>
+<div class="bot"><div class="last" id="last">ล่าสุด: -</div><button class="out" id="logout" type="button">ออกจากระบบ</button>
+<div class="foot">Developed by Apichart Wanatampitak (Committee Member) · Version 2.9</div></div>
 
 <div id="setup"><div class="box">
   <div style="font-size:22px;font-weight:800;margin-bottom:10px">ใส่ PIN (4 หลัก)</div>
-  <input id="pin" type="tel" inputmode="numeric" maxlength="4" autocomplete="off">
-  <input id="api" class="u" type="url">
+  <input id="pin" type="tel" inputmode="numeric" maxlength="4" autocomplete="off" autocorrect="off" spellcheck="false">
   <button class="btn" id="go" style="margin-top:14px">เข้าสู่ระบบ</button>
-  <div style="margin-top:8px;font-size:13px"><a href="#" id="showApi">เปลี่ยนลิงก์ระบบ</a></div>
+  <div style="margin-top:8px;font-size:13px;color:#6b7c8c">เครื่องนี้จะจำ PIN ไว้ (ไม่แสดงตัวเลข) กด "ออกจากระบบ" ที่มุมล่างเพื่อลบ</div>
   <div id="sErr" style="color:#c0392b;margin-top:8px;min-height:20px"></div>
 </div></div>
 
 <script>
 (function(){
-  var PAGE_VERSION = '2.8', REFRESH_SEC = 30;
+  var PAGE_VERSION = '2.9', REFRESH_SEC = 30;
   var DEFAULT_API = 'https://script.google.com/macros/s/AKfycbyOMOoKcIShA6vWW-D0Rx39eI4GwHJY7XfOaRgxWO4jAay0qwX7NMEQF-VD-G-CutVp/exec';
   var $ = function(id){ return document.getElementById(id); };
   var API_URL = '', PIN = '';
-  try { API_URL = new URLSearchParams(location.search).get('api') || localStorage.getItem('vote_api') || DEFAULT_API; PIN = localStorage.getItem('reg_pin') || ''; } catch(e) { API_URL = DEFAULT_API; }
+  // v2.9: ลิงก์ระบบฝังไว้ใน code (ไม่มีปุ่มเปลี่ยนลิงก์) · PIN จำไว้ในเครื่อง ไม่แสดงตัวเลข
+  API_URL = DEFAULT_API;
+  try { var qa = new URLSearchParams(location.search).get('api'); if (qa) API_URL = qa; PIN = localStorage.getItem('reg_pin') || ''; localStorage.removeItem('vote_api'); } catch(e) {}
 
   var houses = [], byHouse = {}, sel = null, type = 'เจ้าของ', busy = false, confirmCancel = false, audio = null;
 
@@ -123,7 +129,7 @@
     } catch(e) {}
   }
   function pad(n){ return (n < 10 ? '0' : '') + n; }
-  setInterval(function(){ var d = new Date(); $('clk').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' น.'; }, 1000);
+  setInterval(function(){ var d = new Date(); $('clk').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()) + ' น.'; }, 500);
 
   // ---------- สรุป + องค์ประชุม ----------
   function showSum(s){
@@ -202,8 +208,7 @@
       h += '<div class="msg ok" style="display:block;background:#e8f7ee;color:#1e6b33">✓ ลงทะเบียนแล้ว เวลา ' + esc(x.time) + ' น. (' + esc(x.type) + ')</div>';
       h += '<button class="btn ' + (confirmCancel ? 'red' : 'gray') + '" id="cancel">' + (confirmCancel ? 'กดอีกครั้งเพื่อยืนยันยกเลิก' : 'ยกเลิกการลงทะเบียนบ้านนี้') + '</button>';
     } else {
-      h += cb('เจ้าของ', 'เจ้าของมาเอง', 'เจ้าของบ้าน / ผู้มีชื่อในโฉนด') + cb('มอบฉันทะ', 'มอบฉันทะ', 'ผู้รับมอบฉันทะ ถือหนังสือมอบฉันทะมา');
-      h += '<div class="note">เลือกได้ช่องเดียว: ติ๊กมอบฉันทะ ช่องเจ้าของจะหลุดเอง</div>';
+      h += '<div class="cbs">' + cb('เจ้าของ', 'เจ้าของมาเอง', 'เจ้าของบ้าน / ผู้มีชื่อในโฉนด') + cb('มอบฉันทะ', 'มอบฉันทะ', 'ถือหนังสือมอบฉันทะมา') + '</div>';
       h += '<button class="btn" id="reg"' + (busy ? ' disabled' : '') + '>' + (busy ? 'กำลังบันทึก…' : '✓ ลงทะเบียน') + '</button>';
     }
     d.innerHTML = h + (msg || '');
@@ -240,20 +245,20 @@
   }
 
   // ---------- เข้าสู่ระบบ ----------
-  function openSetup(err){ $('setup').style.display = 'flex'; $('pin').value = PIN; $('api').value = API_URL; $('sErr').textContent = err || ''; $('pin').focus(); }
-  $('showApi').onclick = function(e){ e.preventDefault(); $('api').style.display = 'block'; };
+  function openSetup(err){ $('setup').style.display = 'flex'; $('pin').value = ''; $('sErr').textContent = err || ''; $('pin').focus(); }
+  $('logout').onclick = function(){ try { localStorage.removeItem('reg_pin'); } catch(e) {} PIN = ''; houses = []; sel = null; $('list').innerHTML = ''; detail(); openSetup('ออกจากระบบแล้ว'); };
   $('pin').onkeydown = function(e){ if (e.key === 'Enter') $('go').click(); };
   $('go').onclick = function(){
-    PIN = $('pin').value.trim(); API_URL = $('api').value.trim() || DEFAULT_API;
+    PIN = $('pin').value.trim();
     try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch(e) {}
     $('sErr').textContent = 'กำลังตรวจ…';
     load(false).then(function(r){
-      try { localStorage.setItem('reg_pin', PIN); localStorage.setItem('vote_api', API_URL); } catch(e) {}
+      try { localStorage.setItem('reg_pin', PIN); } catch(e) {}
       $('setup').style.display = 'none'; $('q').focus();
       if (!r.names) $('list').insertAdjacentHTML('beforebegin', '');
     }).catch(function(e){ $('sErr').textContent = e.message; });
   };
-  if (PIN) load(false).then(function(){ $('q').focus(); }).catch(function(e){ openSetup(e.message); }); else openSetup();
+  if (PIN) load(false).then(function(){ $('q').focus(); }).catch(function(e){ PIN = ''; try { localStorage.removeItem('reg_pin'); } catch(x) {} openSetup(e.message); }); else openSetup();
   setInterval(function(){ if ($('setup').style.display !== 'flex') load(true); }, REFRESH_SEC * 1000);   // ซิงก์กับจุดลงทะเบียนอื่น
 })();
 </script>
