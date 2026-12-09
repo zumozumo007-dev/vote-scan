@@ -52,8 +52,7 @@
   .placeholder{color:#8a98a6;font-size:20px;text-align:center;padding:60px 10px}
   .last{margin:14px 20px;background:#fff;border-radius:12px;padding:10px 16px;font-size:15px;color:#33475b}
   .last b{color:#12a150}
-  .foot{text-align:center;color:#8a98a6;font-size:12px;padding-bottom:10px}
-  .foot a{color:#8a98a6}
+  .foot{text-align:center;color:#6b7c8c;font-size:19.6px;line-height:1.6;margin-top:6.4em;padding:0 10px 16px}
   #setup{position:fixed;inset:0;background:rgba(15,26,36,.85);display:none;align-items:center;justify-content:center;z-index:9}
   #setup .box{background:#fff;border-radius:16px;padding:24px;width:min(420px,92vw)}
   #setup input{width:100%;font-size:30px;padding:8px;text-align:center;letter-spacing:8px;border:2px solid #c9d3dd;border-radius:10px}
@@ -82,7 +81,7 @@
   <div class="card" id="detail"><div class="placeholder">ค้นหาแล้วเลือกบ้านทางซ้าย</div></div>
 </div>
 <div class="last" id="last">ล่าสุด: -</div>
-<div class="foot"><span id="ver">หน้าลงทะเบียน v1.0</span> · <a href="#" id="chg">เปลี่ยน PIN / ลิงก์ระบบ</a></div>
+<div class="foot">Developed by Apichart Wanatampitak (Committee Member) · Version 2.6</div>
 
 <div id="setup"><div class="box">
   <div style="font-size:22px;font-weight:800;margin-bottom:10px">ใส่ PIN (4 หลัก)</div>
@@ -95,7 +94,7 @@
 
 <script>
 (function(){
-  var PAGE_VERSION = '1.0', REFRESH_SEC = 30;
+  var PAGE_VERSION = '2.6', REFRESH_SEC = 30;
   var DEFAULT_API = 'https://script.google.com/macros/s/AKfycbyOMOoKcIShA6vWW-D0Rx39eI4GwHJY7XfOaRgxWO4jAay0qwX7NMEQF-VD-G-CutVp/exec';
   var $ = function(id){ return document.getElementById(id); };
   var API_URL = '', PIN = '';
@@ -108,7 +107,7 @@
   function api(body){
     body.pin = PIN;
     return fetch(API_URL, {method:'POST', body: JSON.stringify(body), redirect:'follow'}).then(function(r){ return r.json(); })
-      .then(function(r){ if (r && r.server) $('ver').textContent = 'หน้าลงทะเบียน v' + PAGE_VERSION + ' · Code.gs v' + r.server; return r; });
+      .then(function(r){ return r; });
   }
   function beep(ok){
     try {
@@ -130,15 +129,14 @@
   function showSum(s){
     if (!s) return;
     $('kTot').textContent = fmt(s.total); $('kAll').textContent = fmt(s.all); $('kOwn').textContent = fmt(s.owner); $('kPrx').textContent = fmt(s.proxy);
-    $('kPct').textContent = (Math.round(s.pct * 100) / 100).toFixed(2) + '%';
+    $('kPct').textContent = s.ratioPct.toFixed(2) + '%';
     $('kRatio').textContent = fmt(s.ratio, 2) + ' จาก ' + fmt(s.allRatio, 2);
-    $('qb').className = 'qb ' + (s.met ? 'yes' : 'no');
-    $('qb').querySelector('.ic').textContent = s.met ? '✔' : '⏳';
-    var ql = s.quorumLabel || '1 ใน 5';
-    $('qT').textContent = s.met ? 'เปิดประชุมได้ — ครบ ' + ql + ' แล้ว' : 'ยังไม่ครบองค์ประชุม (' + ql + ')';
-    $('qD').textContent = s.met
-      ? 'อัตราส่วนที่มา ' + fmt(s.ratio, 2) + ' (' + s.pct.toFixed(2) + '%) ถึงเกณฑ์ ' + fmt(s.need, 2) + ' แล้ว'
-      : 'ตอนนี้ ' + fmt(s.ratio, 2) + ' (' + s.pct.toFixed(2) + '%) · ต้องได้ไม่น้อยกว่า ' + fmt(s.need, 2) + ' (ประมาณ ' + s.needHouses + ' หลัง) · ขาดอีก ' + fmt(s.shortRatio, 2);
+    var met = s.met, ql = s.quorumLabel || '1 ใน 5';
+    $('qb').className = 'qb ' + (met ? 'yes' : 'no'); $('qb').querySelector('.ic').textContent = met ? '✔' : '⏳';
+    $('qT').textContent = met ? 'เปิดประชุมได้ — ครบ ' + ql + ' แล้ว' : 'ยังไม่ครบองค์ประชุม (' + ql + ')';
+    $('qD').textContent = met
+      ? 'ลงทะเบียนแล้ว ' + fmt(s.total) + ' หลัง (' + s.pct.toFixed(1) + '%) ถึงเกณฑ์ ' + fmt(s.needHouses) + ' หลังแล้ว'
+      : 'ลงทะเบียนแล้ว ' + fmt(s.total) + ' หลัง (' + s.pct.toFixed(1) + '%) · ต้องได้ ' + fmt(s.needHouses) + ' หลังขึ้นไป (' + ql + ' ของ ' + fmt(s.all) + ' หลัง) · ขาดอีก ' + fmt(s.shortHouses) + ' หลัง';
     $('qBar').style.width = Math.min(100, s.pct) + '%';
   }
   function showRecent(rc){
@@ -170,6 +168,7 @@
     if (/^\d+$/.test(digits)) {
       var n = parseInt(digits, 10);
       var exact = houses.filter(function(x){ return x.num === n; });
+      if (/\/|^0/.test(q)) return exact;   // พิมพ์เต็ม เช่น 29/012 หรือ 012 = แสดงเฉพาะบ้านนั้น
       var part = houses.filter(function(x){ return x.num !== n && String(x.num).indexOf(digits.replace(/^0+/, '') || '0') >= 0; });
       return exact.concat(part).slice(0, 40);
     }
@@ -245,7 +244,6 @@
   // ---------- เข้าสู่ระบบ ----------
   function openSetup(err){ $('setup').style.display = 'flex'; $('pin').value = PIN; $('api').value = API_URL; $('sErr').textContent = err || ''; $('pin').focus(); }
   $('showApi').onclick = function(e){ e.preventDefault(); $('api').style.display = 'block'; };
-  $('chg').onclick = function(e){ e.preventDefault(); openSetup(); };
   $('pin').onkeydown = function(e){ if (e.key === 'Enter') $('go').click(); };
   $('go').onclick = function(){
     PIN = $('pin').value.trim(); API_URL = $('api').value.trim() || DEFAULT_API;
