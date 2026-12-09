@@ -3,7 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>สแกนบัตรลงคะแนน</title>
+<title>Vote Scan</title>
+<meta name="apple-mobile-web-app-title" content="Vote Scan">
+<meta name="application-name" content="Vote Scan">
+<meta name="theme-color" content="#f47b20">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,"Sarabun","Noto Sans Thai",sans-serif;background:#0f1a24;color:#fff;-webkit-user-select:none;user-select:none}
@@ -32,7 +38,8 @@
   .aim.hit{border-color:#27ae60}
   .hint{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:14px;color:#ddd}
   #res{margin:10px;border-radius:16px;padding:14px 12px;text-align:center;background:#1b2c3b;min-height:150px}
-  #res.ok{background:#0f6b3b}#res.warn{background:#9a6a00}#res.err{background:#a12626}
+  #res.ok{background:#12a150}#res.dup{background:#c0392b;animation:fl .25s 3}@keyframes fl{50%{opacity:.55}}
+  #rMain.long{font-size:28px}#res.warn{background:#9a6a00}#res.err{background:#a12626}
   #rHouse{font-size:30px;font-weight:800}
   #rMain{font-size:40px;font-weight:900;line-height:1.15;margin:4px 0}
   #rSub{font-size:18px;line-height:1.35}
@@ -56,6 +63,7 @@
   <label>2) ใส่ PIN (4 หลัก)</label>
   <input id="pin" type="tel" inputmode="numeric" maxlength="4" autocomplete="off">
   <button id="start" class="go" disabled>เริ่มสแกน</button>
+  <button id="chgApi" type="button" style="margin-top:14px;background:none;border:0;color:#7f93a5;font-size:14px;text-decoration:underline">เปลี่ยนลิงก์ระบบ</button>
   <div id="smsg" class="msg"></div>
 </div>
 
@@ -72,19 +80,24 @@
   <input id="file" type="file" accept="image/*" capture="environment">
 </div>
 
-<div class="ver" id="ver">หน้าสแกน v1.1</div>
+<div class="ver" id="ver">หน้าสแกน v1.2</div>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script>
 (function(){
   // ===== ตั้งค่า: วางลิงก์ Web App (ลงท้ายด้วย /exec) ระหว่างเครื่องหมาย '' ด้านล่าง =====
   var API_URL = '';
+  var DEFAULT_API = 'https://script.google.com/macros/s/AKfycbyOMOoKcIShA6vWW-D0Rx39eI4GwHJY7XfOaRgxWO4jAay0qwX7NMEQF-VD-G-CutVp/exec';
   // =========================================================================
   var $ = function(id){ return document.getElementById(id); };
-  var PAGE_VERSION = '1.1';
+  var PAGE_VERSION = '1.2';
   function setServerVer(v){ if (v) $('ver').textContent = 'หน้าสแกน v' + PAGE_VERSION + ' · ระบบ Code.gs v' + v; }
   try { var qp = new URLSearchParams(location.search).get('api'); if (qp) API_URL = qp; } catch(e) {}
   if (!API_URL) { try { API_URL = localStorage.getItem('vote_api') || ''; } catch(e) {} }
-  if (API_URL) $('apiBox').style.display = 'none'; else $('api').oninput = function(){ refreshSetup(); };
+  if (!API_URL) API_URL = DEFAULT_API;          // v1.2: ใส่ลิงก์ระบบไว้ให้แล้ว ไม่ต้องกรอก
+  // ซ่อนช่องลิงก์ไว้ กด "เปลี่ยนลิงก์ระบบ" เพื่อแก้ (เช่น Deploy ใหม่แล้วได้ลิงก์ใหม่)
+  $('apiBox').style.display = 'none'; $('api').value = API_URL;
+  $('chgApi').onclick = function(){ $('apiBox').style.display = ''; $('chgApi').style.display = 'none'; };
+  $('api').oninput = function(){ API_URL = $('api').value.trim(); refreshSetup(); };
   // เรียก Apps Script (POST แบบ text/plain เพื่อเลี่ยง CORS preflight)
   function api(body, ok, fail){
     fetch(API_URL, {method:'POST', body: JSON.stringify(body), redirect:'follow'})
@@ -101,7 +114,7 @@
   $('pin').value = pin;
   function refreshSetup(){
     document.querySelectorAll('.tbtn').forEach(function(b){ b.classList.toggle('sel', b.dataset.t === team); });
-    var apiOk = API_URL || /^https:\/\/script\.google\.com\/.+\/exec/.test(($('api') && $('api').value || '').trim());
+    var apiOk = /^https:\/\/script\.google\.com\/.+\/exec/.test((API_URL || '').trim());
     $('start').disabled = !(team && apiOk && /^\d{4}$/.test($('pin').value));
   }
   document.querySelectorAll('.tbtn').forEach(function(b){ b.onclick = function(){ team = b.dataset.t; refreshSetup(); }; });
@@ -110,22 +123,25 @@
   function beep(ok){
     try {
       audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-      var tones = ok ? [[1046,0,.12],[1318,.13,.16]] : [[220,0,.35],[180,.4,.35]];
+      // ok=true: เสียง "ติ๊ง" แบบตอบถูก (โน้ตสูงขึ้น 2 ตัว เสียงกังวาน) / ok=false: เสียงเตือนต่ำ "บี๊บ บี๊บ"
+      var tones = ok ? [[1318.5,0,.18,'sine'],[2637,0,.12,'sine'],[1760,.11,.55,'sine'],[3520,.11,.3,'sine']]
+                     : [[220,0,.32,'square'],[175,.38,.45,'square']];
       tones.forEach(function(t){
         var o = audio.createOscillator(), g = audio.createGain();
-        o.type = ok ? 'sine' : 'square'; o.frequency.value = t[0];
-        g.gain.setValueAtTime(.35, audio.currentTime + t[1]); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + t[1] + t[2]);
+        o.type = t[3]; o.frequency.value = t[0];
+        var vol = t[0] > 2000 ? .12 : .38;
+        g.gain.setValueAtTime(.0001, audio.currentTime + t[1]); g.gain.exponentialRampToValueAtTime(vol, audio.currentTime + t[1] + .008);
+        g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + t[1] + t[2]);
         o.connect(g); g.connect(audio.destination); o.start(audio.currentTime + t[1]); o.stop(audio.currentTime + t[1] + t[2] + .02);
       });
     } catch(e) {}
     try { navigator.vibrate && navigator.vibrate(ok ? 120 : [300,120,300]); } catch(e) {}
   }
-  function show(cls, house, main, sub){ $('res').className = cls; $('rHouse').textContent = house; $('rMain').textContent = main; $('rSub').textContent = sub; }
+  function show(cls, house, main, sub, longMain){ $('res').className = cls; $('rHouse').textContent = house; $('rMain').textContent = main; $('rMain').className = longMain ? 'long' : ''; $('rSub').textContent = sub; $('rSub').style.whiteSpace = 'pre-line'; }
 
   $('start').onclick = function(){
     pin = $('pin').value; $('start').disabled = true; $('smsg').textContent = 'กำลังตรวจ PIN…';
     try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch(e) {}
-    if (!API_URL) API_URL = $('api').value.trim();
     api({action:'pending', team:team, pin:pin}, function(){
       try { localStorage.setItem('vote_pin', pin); localStorage.setItem('vote_team', team); localStorage.setItem('vote_api', API_URL); } catch(e) {}
       $('smsg').textContent = '';
@@ -189,13 +205,19 @@
     show('', 'กำลังบันทึก…', code, '');
     api({action:'scan', team:team, code:code, pin:pin}, function(r){
       busy = false;
+      if (r.dup) {        // v1.2: บ้านเดียวกัน + วาระเดียวกัน สแกนไปแล้ว -> ระบบไม่บันทึก
+        beep(false);
+        show('dup', '⛔ Scan ซ้ำ ไม่บันทึก', 'บ้านเลขที่ ' + r.house + ' Scan ไปแล้วในวาระนี้',
+             'วาระ ' + r.agenda + ' (บันทึกไว้แล้วที่ ' + r.where + ')\nแยกบัตรใบนี้ไว้ ถ้าจะใช้ใบนี้แทน ให้ลบรายการเดิมในชีตก่อน แล้วสแกนใหม่' +
+             (r.cleared ? '\nบ้านเลขที่ที่พิมพ์ไว้ถูกลบออกแล้ว พิมพ์บ้านเลขที่ใบถัดไปได้เลย' : ''), true);
+        poll(); return;
+      }
       if (!r.ok) { beep(false); show('err', 'ไม่บันทึก', 'ตรวจสอบ', r.error); return; }
       lastSaved = r; $('undo').disabled = false;
       var warn = !r.known || /ซ้ำ|ผิด/.test(r.status);
       beep(true);
-      show(warn ? 'warn' : 'ok', 'บ้าน ' + r.house + '  (แถว ' + r.no + ')', r.agenda + '  ' + shortChoice(r.choice),
-           r.choice + (warn ? '\n⚠ ' + (r.known ? r.status : 'ไม่พบบ้านเลขที่ในทะเบียน') : '') + (r.append ? '\n(ข้อ 2 ของบัตร 6.5 ใช้บ้านเลขที่เดิม)' : ''));
-      $('rSub').style.whiteSpace = 'pre-line';
+      show(warn ? 'warn' : 'ok', warn ? '⚠ บันทึกแล้ว แต่ต้องตรวจสอบ' : '✓ บันทึกสำเร็จ', r.agenda + '  ' + shortChoice(r.choice),
+           'บ้าน ' + r.house + '  (ลำดับ ' + r.no + ')\n' + r.choice + (warn ? '\n⚠ ' + (r.known ? r.status : 'ไม่พบบ้านเลขที่ในทะเบียน') : '') + (r.append ? '\n(ข้อ 2 ของบัตร 6.5 ใช้บ้านเลขที่เดิม)' : ''));
       poll();
     }, function(e){ busy = false; lockedCode = ''; beep(false); show('err', 'ส่งข้อมูลไม่สำเร็จ', 'ลองใหม่', e.message); });
   }
