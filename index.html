@@ -40,6 +40,7 @@
   .bar button{font-size:16px;padding:14px 4px;border-radius:12px;border:0;background:#2d4a63;color:#fff;font-weight:600}
   .bar button.red{background:#7d2b2b}
   #file{display:none}
+  .ver{text-align:center;font-size:12px;color:#7f93a5;padding:6px 0 14px}
 </style>
 </head>
 <body>
@@ -71,6 +72,7 @@
   <input id="file" type="file" accept="image/*" capture="environment">
 </div>
 
+<div class="ver" id="ver">หน้าสแกน v1.1</div>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script>
 (function(){
@@ -78,6 +80,8 @@
   var API_URL = '';
   // =========================================================================
   var $ = function(id){ return document.getElementById(id); };
+  var PAGE_VERSION = '1.1';
+  function setServerVer(v){ if (v) $('ver').textContent = 'หน้าสแกน v' + PAGE_VERSION + ' · ระบบ Code.gs v' + v; }
   try { var qp = new URLSearchParams(location.search).get('api'); if (qp) API_URL = qp; } catch(e) {}
   if (!API_URL) { try { API_URL = localStorage.getItem('vote_api') || ''; } catch(e) {} }
   if (API_URL) $('apiBox').style.display = 'none'; else $('api').oninput = function(){ refreshSetup(); };
@@ -85,7 +89,7 @@
   function api(body, ok, fail){
     fetch(API_URL, {method:'POST', body: JSON.stringify(body), redirect:'follow'})
       .then(function(r){ return r.json(); })
-      .then(function(r){ if (r && r.ok === false && body.action !== 'scan' && body.action !== 'undo') fail(new Error(r.error)); else ok(r); })
+      .then(function(r){ if (r && r.server) setServerVer(r.server); if (r && r.ok === false && body.action !== 'scan' && body.action !== 'undo') fail(new Error(r.error)); else ok(r); })
       .catch(function(e){ fail(new Error('เชื่อมต่อระบบไม่ได้: ' + (e.message || e))); });
   }
   var team = '', pin = '', stream = null, running = false, busy = false;
