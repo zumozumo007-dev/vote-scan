@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ผลการลงมติ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  /* หน้าแสดงผลโหวต: รายวาระออกแบบที่ 1920x1080, หน้าสรุปมติออกแบบที่ A4 แนวตั้ง 1240x1754 แล้วย่อให้พอดีจอ */
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#f4f6f9;overflow:hidden}
+  body.idle{cursor:none}
+  .stage{position:absolute;left:0;top:0;transform-origin:0 0;font-family:"Sarabun",system-ui,sans-serif;color:#13222f;background:#f4f6f9;display:none;flex-direction:column;overflow:hidden}
+  .stage.on{display:flex}
+  #slide{width:1920px;height:1080px}
+  #sum{width:1240px;height:1754px;box-shadow:0 0 0 1px #dde3ea}
+
+  /* ---------- รายวาระ ---------- */
+  .top{flex:none;background:#fff;border-bottom:10px solid #f47b20;display:flex;align-items:center;gap:26px;padding:0 40px}
+  #slide .top{height:190px}
+  #slide .top img{width:160px;height:160px}
+  #slide .top h1{font-size:120px;margin:0;flex:1;font-weight:800;white-space:nowrap;line-height:1.2}
+  #slide .top .n{font-size:48px;color:#6b7c8c;font-weight:800}
+  .sub{flex:none;font-size:62px;font-weight:800;padding:14px 40px 0;color:#33475b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+  .bars{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;padding:0 40px}
+  .b{display:grid;grid-template-columns:640px 1fr 300px;align-items:center;gap:26px}
+  .b .l{font-size:76px;font-weight:800;white-space:nowrap;line-height:1.25;overflow:hidden;text-overflow:ellipsis}
+  .b .t{height:130px;background:#e3e8ee;border-radius:22px;position:relative;overflow:hidden}
+  .b .t i{position:absolute;left:0;top:0;bottom:0;border-radius:22px;background:#8fb3e6;transition:width .8s}
+  .b .p{font-size:108px;font-weight:800;text-align:right;line-height:1.2}
+  .b.win .l,.b.win .p{color:#0b7a3b}.b.win .t i{background:#12a150}
+  .b.tie .l,.b.tie .p{color:#9a6200}.b.tie .t i{background:#f0b429}
+  .b.ab .l,.b.ab .p{color:#8a98a6;font-size:60px}.b.ab .t{height:70px}.b.ab .t i{background:#c3ccd5}
+  .res{flex:none;margin:0 40px 14px;background:#12a150;color:#fff;border-radius:28px;padding:14px 36px;font-size:92px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+  .res.neg{background:#b71c1c}.res.tie{background:#d48a00}
+  .wait{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;text-align:center}
+  .wait .w1{font-size:110px;font-weight:800;color:#33475b;line-height:1.25}
+  .wait .w2{font-size:64px;font-weight:800;color:#8a98a6;line-height:1.3}
+  .big{flex:1;display:flex;align-items:center;justify-content:center;padding:0 40px}
+  .big .res{flex:1;margin:0;font-size:120px;padding:50px 40px;text-align:center}
+  #slide .foot{flex:none;text-align:center;font-size:24px;color:#6b7c8c;padding-bottom:8px;line-height:1.3}
+
+  /* ---------- สรุปมติ (A4 แนวตั้ง) ---------- */
+  #sum .top{height:150px}
+  #sum .top img{width:106px;height:106px}
+  #sum .top h1{font-size:76px;margin:0;font-weight:800;line-height:1.2}
+  .wrap{flex:1;padding:110px 30px 0;display:flex}
+  table{width:100%;height:100%;border-collapse:separate;border-spacing:0;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08);font-size:40px;font-weight:800}
+  th{background:#1f3b57;color:#fff;font-size:36px;padding:14px 24px;text-align:left}
+  td{padding:0 24px;border-top:2px solid #e3e8ee;line-height:1.25;white-space:nowrap}
+  tr:nth-child(even) td{background:#f7f9fb}
+  td.a{color:#f47b20;text-align:center;width:150px;border-right:2px solid #e3e8ee}th.a{text-align:center;border-right:2px solid #2d4f70}
+  td.r{width:440px;border-left:2px solid #e3e8ee}th.r{border-left:2px solid #2d4f70}
+  .ok{color:#0b7a3b}.no{color:#b71c1c}.tq{color:#9a6200}.pd{color:#8a98a6}
+  #sum .foot{flex:none;text-align:center;font-size:22px;color:#6b7c8c;padding:110px 0 10px;line-height:1.3}
+
+  /* ---------- แถบควบคุม (ซ่อนเองเมื่อไม่ขยับเมาส์) ---------- */
+  #nav{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px;background:rgba(19,34,47,.85);font-family:"Sarabun",system-ui,sans-serif;transition:opacity .4s;z-index:9}
+  body.idle #nav{opacity:0;pointer-events:none}
+  #nav button{font:inherit;font-size:16px;font-weight:800;border:0;border-radius:8px;padding:6px 12px;background:#e3e8ee;color:#13222f;cursor:pointer}
+  #nav button.cur{background:#f47b20;color:#fff}
+  #nav button.rd{box-shadow:inset 0 -4px 0 #12a150}
+  #nav .msg{color:#fff;font-size:15px;align-self:center;margin-left:10px}
+
+  @media print{
+    @page{size:A4 portrait;margin:0}
+    html,body{height:auto;overflow:visible;background:#fff}
+    #nav,#slide{display:none!important}
+    #sum{display:flex!important;position:static;transform:none!important;zoom:0.638;height:1754px;box-shadow:none}
+  }
+</style>
+</head>
+<body>
+<div id="slide" class="stage"></div>
+<div id="sum" class="stage">
+  <div class="top"><img src="logo.png" alt=""><h1>สรุปมติที่ประชุม</h1></div>
+  <div class="wrap"><table><thead><tr><th class="a">วาระ</th><th>เรื่อง</th><th class="r">มติที่ประชุม</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="foot">Developed by Apichart Wanatampitak (Committee Member) · Version 2.7</div>
+</div>
+<div id="nav"></div>
+<script>
+(function(){
+  var PAGE_VERSION = '2.7', REFRESH_SEC = 30;
+  var API_URL = 'https://script.google.com/macros/s/AKfycbyOMOoKcIShA6vWW-D0Rx39eI4GwHJY7XfOaRgxWO4jAay0qwX7NMEQF-VD-G-CutVp/exec';
+  try { var qp = new URLSearchParams(location.search).get('api'); if (qp) API_URL = qp; else API_URL = localStorage.getItem('vote_api') || API_URL; } catch(e) {}
+  var $ = function(id){ return document.getElementById(id); };
+  var CREDIT = 'Developed by Apichart Wanatampitak (Committee Member) · Version ' + PAGE_VERSION;
+  var data = [], cur = location.hash ? decodeURIComponent(location.hash.slice(1)) : 'sum', at = '', err = false;
+
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function pct(p){ return (Math.round(p * 10) / 10).toFixed(1) + '%'; }
+
+  // วาระที่ไม่มีบัตรและไม่มีมติกรอกเอง (เช่น 7.2 ถ้าไม่ได้ใช้) ไม่ต้องแสดง ยกเว้นวาระหลัก
+  function visible(){ return data.filter(function(a){ return a.key !== '72' || a.houses > 0 || a.manual; }); }
+  function keys(){ return visible().map(function(a){ return a.no; }).concat(['sum']); }
+
+  function fit(){ fitTo(cur === 'sum' && data.length ? 'sum' : 'slide'); }
+  function fitTo(id){
+    var on = $(id), w = id === 'sum' ? 1240 : 1920, h = id === 'sum' ? 1754 : 1080;
+    var s = Math.min(innerWidth / w, innerHeight / h);
+    on.style.transform = 'scale(' + s + ')';
+    on.style.left = ((innerWidth - w * s) / 2) + 'px'; on.style.top = ((innerHeight - h * s) / 2) + 'px';
+  }
+
+  function slideHtml(a, idx, total){
+    var h = '<div class="top"><img src="logo.png" alt=""><h1>วาระที่ ' + esc(a.no) + '</h1><div class="n">' + idx + ' / ' + total + '</div></div>';
+    h += '<div class="sub">' + esc(a.full) + '</div>';
+    if (!a.ready) {
+      h += '<div class="wait"><div class="w1">⏳ กำลังนับคะแนน</div><div class="w2">' +
+        (a.review > 0 ? 'รอตรวจสอบบัตรอีก ' + a.review + ' รายการ' : 'ยังไม่มีบัตรที่นับในวาระนี้') + '</div></div>';
+    } else if (!a.houses) {   // มติกรอกเอง (เช่น วาระ 5 นับมือ)
+      h += '<div class="big"><div class="res' + (a.negative ? ' neg' : '') + '">🏆 มติที่ประชุม: ' + esc(a.resolution) + '</div></div>';
+    } else {
+      h += '<div class="bars">';
+      a.options.forEach(function(o){
+        var c = o.abstain ? 'ab' : (o.win ? 'win' : (o.tie ? 'tie' : ''));
+        h += '<div class="b ' + c + '"><div class="l">' + (o.win ? '✔ ' : '') + esc(o.label) + '</div><div class="t"><i style="width:' + Math.max(0, Math.min(100, o.pct)).toFixed(1) + '%"></i></div><div class="p">' + pct(o.pct) + '</div></div>';
+      });
+      h += '</div>';
+      if (a.manual || !a.tie) h += '<div class="res' + (a.negative ? ' neg' : '') + '">🏆 มติที่ประชุม: ' + esc(a.resolution) + '</div>';
+      else h += '<div class="res tie">⚖ ผลเสมอ: ' + esc(a.resolution.replace(/^เสมอ: /, '')) + '</div>';
+    }
+    h += '<div class="foot">% คิดจากอัตราส่วนกรรมสิทธิ์ของบัตรที่ลงคะแนนในวาระนี้ · ' + CREDIT + '</div>';
+    return h;
+  }
+
+  function sumRows(){
+    return visible().map(function(a){
+      var r;
+      if (!a.ready) r = '<td class="r pd">⏳ รอผล</td>';
+      else if (!a.manual && a.tie) r = '<td class="r tq">⚖ ' + esc(a.resolution) + '</td>';
+      else r = '<td class="r ' + (a.negative ? 'no">✘ ' : 'ok">✔ ') + esc(a.resolution) + '</td>';
+      return '<tr><td class="a">' + esc(a.no) + '</td><td>' + esc(a.short) + '</td>' + r + '</tr>';
+    }).join('');
+  }
+
+  function render(){
+    var ks = keys();
+    if (!data.length) { $('slide').innerHTML = '<div class="top"><img src="logo.png" alt=""><h1>ผลการลงมติ</h1></div><div class="wait"><div class="w1">' + (err ? '⚠ กำลังเชื่อมต่อใหม่…' : '⏳ กำลังโหลด…') + '</div></div><div class="foot">' + CREDIT + '</div>';
+      $('slide').classList.add('on'); $('sum').classList.remove('on'); $('nav').innerHTML = ''; fitTo('slide'); return; }
+    if (ks.indexOf(cur) < 0) cur = 'sum';
+    if (cur === 'sum') { $('rows').innerHTML = sumRows(); $('sum').classList.add('on'); $('slide').classList.remove('on'); }
+    else {
+      var vis = visible(), i = ks.indexOf(cur);
+      $('slide').innerHTML = slideHtml(vis[i], i + 1, vis.length);
+      $('slide').classList.add('on'); $('sum').classList.remove('on');
+    }
+    var nav = ks.map(function(k){
+      var a = visible().filter(function(x){ return x.no === k; })[0];
+      return '<button data-k="' + esc(k) + '" class="' + (k === cur ? 'cur ' : '') + (a && a.ready ? 'rd' : '') + '">' + (k === 'sum' ? 'สรุปมติ' : esc(k)) + '</button>';
+    }).join('');
+    nav += '<button data-k="print">🖨 พิมพ์สรุป A4</button><span class="msg">' + (err ? '⚠ กำลังเชื่อมต่อใหม่… ' : '') + 'อัปเดตทุก ' + REFRESH_SEC + ' วินาที · ล่าสุด ' + (at || '-') + ' น. · ← → เปลี่ยนวาระ</span>';
+    $('nav').innerHTML = nav;
+    fit();
+  }
+
+  function go(k){ cur = k; try { history.replaceState(null, '', '#' + encodeURIComponent(k)); } catch(e) {} render(); }
+  function step(d){ var ks = keys(), i = ks.indexOf(cur); go(ks[Math.max(0, Math.min(ks.length - 1, i + d))]); }
+
+  $('nav').addEventListener('click', function(e){
+    var k = e.target.getAttribute && e.target.getAttribute('data-k'); if (!k) return;
+    if (k === 'print') { go('sum'); setTimeout(function(){ window.print(); }, 300); } else go(k);
+  });
+  addEventListener('keydown', function(e){
+    if (['ArrowRight','PageDown',' ','ArrowDown'].indexOf(e.key) >= 0) { e.preventDefault(); step(1); }
+    else if (['ArrowLeft','PageUp','ArrowUp'].indexOf(e.key) >= 0) { e.preventDefault(); step(-1); }
+    else if (e.key === 'Home') go(keys()[0]); else if (e.key === 'End' || e.key === 's') go('sum');
+  });
+  addEventListener('resize', fit);
+  var idleT; function wake(){ document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(function(){ document.body.classList.add('idle'); }, 3000); }
+  addEventListener('mousemove', wake); wake();
+
+  function load(){
+    fetch(API_URL, {method:'POST', body: JSON.stringify({action:'results'}), redirect:'follow'})
+      .then(function(r){ return r.json(); })
+      .then(function(s){ if (!s || !s.ok) throw new Error(s && s.error || 'ข้อมูลไม่ถูกต้อง'); data = s.agendas || []; at = s.at; err = false; render(); })
+      .catch(function(){ err = true; render(); })
+      .then(function(){ setTimeout(load, REFRESH_SEC * 1000); });
+  }
+  render(); load();
+
+  // ไม่ให้จอดับ/พักหน้าจอ ระหว่างเปิดค้างไว้ (Chrome)
+  function keepAwake(){ try { if ('wakeLock' in navigator && document.visibilityState === 'visible') navigator.wakeLock.request('screen').catch(function(){}); } catch(e) {} }
+  document.addEventListener('visibilitychange', keepAwake); document.addEventListener('click', keepAwake); keepAwake();
+})();
+</script>
+</body>
+</html>

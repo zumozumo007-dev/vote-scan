@@ -80,7 +80,7 @@
   <input id="file" type="file" accept="image/*" capture="environment">
 </div>
 
-<div class="ver" id="ver">Developed by Apichart Wanatampitak (Committee Member) · Version 2.6</div>
+<div class="ver" id="ver">Developed by Apichart Wanatampitak (Committee Member) · Version 2.7</div>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script>
 (function(){
@@ -89,7 +89,7 @@
   var DEFAULT_API = 'https://script.google.com/macros/s/AKfycbyOMOoKcIShA6vWW-D0Rx39eI4GwHJY7XfOaRgxWO4jAay0qwX7NMEQF-VD-G-CutVp/exec';
   // =========================================================================
   var $ = function(id){ return document.getElementById(id); };
-  var PAGE_VERSION = '2.6';
+  var PAGE_VERSION = '2.7';
   function setServerVer(v){}
   try { var qp = new URLSearchParams(location.search).get('api'); if (qp) API_URL = qp; } catch(e) {}
   if (!API_URL) { try { API_URL = localStorage.getItem('vote_api') || ''; } catch(e) {} }
