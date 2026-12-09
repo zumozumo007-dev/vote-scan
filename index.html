@@ -80,7 +80,7 @@
   <input id="file" type="file" accept="image/*" capture="environment">
 </div>
 
-<div class="ver" id="ver">Developed by Apichart Wanatampitak (Committee Member) · Version 2.7</div>
+<div class="ver" id="ver">Developed by Apichart Wanatampitak (Committee Member) · Version 2.8</div>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script>
 (function(){
@@ -89,7 +89,7 @@
   var DEFAULT_API = 'https://script.google.com/macros/s/AKfycbyOMOoKcIShA6vWW-D0Rx39eI4GwHJY7XfOaRgxWO4jAay0qwX7NMEQF-VD-G-CutVp/exec';
   // =========================================================================
   var $ = function(id){ return document.getElementById(id); };
-  var PAGE_VERSION = '2.7';
+  var PAGE_VERSION = '2.8';
   function setServerVer(v){}
   try { var qp = new URLSearchParams(location.search).get('api'); if (qp) API_URL = qp; } catch(e) {}
   if (!API_URL) { try { API_URL = localStorage.getItem('vote_api') || ''; } catch(e) {} }
@@ -212,12 +212,13 @@
              (r.cleared ? '\nบ้านเลขที่ที่พิมพ์ไว้ถูกลบออกแล้ว พิมพ์บ้านเลขที่ใบถัดไปได้เลย' : ''), true);
         poll(); return;
       }
+      if (r.wrongAgenda) { beep(false); show('dup', '⛔ ผิดวาระ ไม่บันทึก', 'บัตรนี้เป็นวาระ ' + r.agenda, r.error + '\nแยกบัตรใบนี้ไว้ แล้วสแกนบัตรของวาระที่กำลังนับ', true); poll(); return; }
       if (!r.ok) { beep(false); show('err', 'ไม่บันทึก', 'ตรวจสอบ', r.error); return; }
       lastSaved = r; $('undo').disabled = false;
       var warn = !r.known || /ซ้ำ|ผิด/.test(r.status);
       beep(true);
       show(warn ? 'warn' : 'ok', warn ? '⚠ บันทึกแล้ว แต่ต้องตรวจสอบ' : '✓ บันทึกสำเร็จ', r.agenda + '  ' + shortChoice(r.choice),
-           'บ้าน ' + r.house + '  (ลำดับ ' + r.no + ')\n' + r.choice + (warn ? '\n⚠ ' + (r.known ? r.status : 'ไม่พบบ้านเลขที่ในทะเบียน') : '') + (r.append ? '\n(ข้อ 2 ของบัตร 6.5 ใช้บ้านเลขที่เดิม)' : ''));
+           'บ้าน ' + r.house + '  (ลำดับ ' + r.no + ')\n' + r.choice + (warn ? '\n⚠ ' + (r.known ? r.status : 'ไม่พบบ้านเลขที่ในทะเบียน') : ''));
       poll();
     }, function(e){ busy = false; lockedCode = ''; beep(false); show('err', 'ส่งข้อมูลไม่สำเร็จ', 'ลองใหม่', e.message); });
   }
@@ -257,7 +258,7 @@
     if (!$('scan').classList.contains('on')) return;
     api({action:'pending', team:team, pin:pin}, function(res){
       var p = res.data || {};
-      var n = $('next'); n.textContent = ''; if (p.waiting) { n.appendChild(document.createTextNode('รอสแกน: ')); var b = document.createElement('b'); b.textContent = p.house; n.appendChild(b); } else n.textContent = 'รอคนพิมพ์บ้านเลขที่…';
+      var n = $('next'); n.textContent = ''; if (p.waiting) { n.appendChild(document.createTextNode('รอสแกน: ')); var b = document.createElement('b'); b.textContent = p.house; n.appendChild(b); if (p.agenda) n.appendChild(document.createTextNode(' · วาระ ' + p.agenda)); } else n.textContent = 'รอคนพิมพ์บ้านเลขที่…';
       pollTimer = setTimeout(poll, 2500);
     }, function(){ pollTimer = setTimeout(poll, 5000); });
   }

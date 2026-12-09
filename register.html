@@ -11,19 +11,19 @@
   *{box-sizing:border-box}
   body{margin:0;font-family:"Sarabun",system-ui,sans-serif;background:#eef2f6;color:#13222f}
   .top{background:#fff;border-bottom:6px solid #f47b20;display:flex;align-items:center;gap:14px;padding:8px 20px}
-  .top img{width:58px;height:58px}.top h1{font-size:24px;margin:0;flex:1}
-  .top .pt{color:#f47b20;font-weight:800}
-  .kpi{display:grid;grid-template-columns:1fr 1fr 1fr 1.3fr;gap:12px;padding:14px 20px 10px}
-  .k{background:#fff;border-radius:12px;padding:8px 14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-  .k small{color:#5b6b7a;font-size:14px;display:block}.k b{font-size:30px;font-weight:800}.k b span{font-size:16px;color:#5b6b7a}
-  .k .sub{font-size:12px;color:#6b7c8c}
-  .qb{margin:0 20px 14px;border-radius:14px;padding:10px 20px 26px;display:grid;grid-template-columns:auto 1fr;gap:2px 18px;align-items:center}
-  .qb .ic{font-size:48px;line-height:1}.qb .t{font-size:28px;font-weight:800}.qb .d{font-size:15px}
+  .top img{width:100px;height:100px}.top h1{font-size:46px;margin:0;flex:1;line-height:1.25}
+  .top .pt{color:#f47b20;font-weight:800;font-size:40px}
+  .kpi{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:12px;padding:14px 20px 10px}
+  .k{background:#fff;border-radius:12px;padding:8px 18px 10px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .k small{color:#3d4f60;font-size:24px;font-weight:800;display:block;line-height:1.3}.k b{font-size:58px;font-weight:800;line-height:1.15}.k b span{font-size:30px;color:#3d4f60}
+  .k .sub{font-size:20px;color:#3d4f60;font-weight:600}
+  .qb{margin:0 20px 14px;border-radius:14px;padding:10px 22px 34px;display:grid;grid-template-columns:auto 1fr;gap:2px 18px;align-items:center}
+  .qb .ic{font-size:60px;line-height:1}.qb .t{font-size:40px;font-weight:800;line-height:1.3}.qb .d{font-size:24px;font-weight:600}
   .qb.no{background:#fff4e5;border:3px solid #f0a040;color:#8a4b00}.qb.yes{background:#12a150;color:#fff;border:3px solid #0b7a3b}
-  .pb{grid-column:1/3;position:relative;height:18px;background:rgba(0,0,0,.12);border-radius:9px;margin-top:6px}
+  .pb{grid-column:1/3;position:relative;height:22px;background:rgba(0,0,0,.12);border-radius:9px;margin-top:6px}
   .pb i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;max-width:100%}.no .pb i{background:#f0a040}.yes .pb i{background:#fff}
   .pb s{position:absolute;left:20%;top:-5px;bottom:-5px;width:4px;background:#13222f}
-  .pb u{position:absolute;left:20%;top:20px;font-size:12px;text-decoration:none;transform:translateX(-50%);white-space:nowrap}
+  .pb u{position:absolute;left:20%;top:22px;font-size:18px;font-weight:800;text-decoration:none;transform:translateX(-50%);white-space:nowrap}
   .main{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;padding:0 20px}
   .card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
   .search{display:flex;gap:8px;align-items:center;border:3px solid #2f80ed;border-radius:12px;padding:4px 12px}
@@ -64,13 +64,13 @@
 <div class="top"><img src="logo.png" alt=""><h1>ลงทะเบียนเข้าประชุมใหญ่ — iniZio rama2</h1><span class="pt" id="clk"></span></div>
 
 <div class="kpi">
-  <div class="k" style="border-top:5px solid #13222f"><small>ลงทะเบียนแล้ว (รวม)</small><b><em id="kTot" style="font-style:normal">-</em> <span>/ <em id="kAll" style="font-style:normal">451</em> หลัง</span></b></div>
-  <div class="k" style="border-top:5px solid #2f6fd0"><small>เจ้าของมาเอง</small><b><em id="kOwn" style="font-style:normal">-</em> <span>หลัง</span></b></div>
-  <div class="k" style="border-top:5px solid #e8711a"><small>มอบฉันทะ</small><b><em id="kPrx" style="font-style:normal">-</em> <span>หลัง</span></b></div>
-  <div class="k" style="border-top:5px solid #f47b20"><small>อัตราส่วนกรรมสิทธิ์ที่มาเข้าร่วมประชุม</small><b id="kPct">-</b><div class="sub" id="kRatio"></div></div>
+  <div class="k" style="border-top:5px solid #f47b20"><small>อัตราส่วนกรรมสิทธิ์</small><b id="kRat">-</b><div class="sub">คะแนนที่มาลงทะเบียนแล้ว <em id="kPct" style="font-style:normal;font-weight:800">-</em></div></div>
+  <div class="k" style="border-top:5px solid #13222f"><small>ลงทะเบียนแล้ว</small><b><em id="kTot" style="font-style:normal">-</em> <span>หลัง</span></b><div class="sub">จาก <em id="kAll" style="font-style:normal">451</em> หลัง</div></div>
+  <div class="k" style="border-top:5px solid #2f6fd0"><small>เจ้าของ</small><b id="kOwn">-</b></div>
+  <div class="k" style="border-top:5px solid #e8711a"><small>มอบฉันทะ</small><b id="kPrx">-</b></div>
 </div>
 <div id="qb" class="qb no"><div class="ic">⏳</div><div><div class="t" id="qT">กำลังโหลด…</div><div class="d" id="qD"></div></div>
-  <div class="pb"><i id="qBar" style="width:0"></i><s></s><u>เกณฑ์ 1/5</u></div></div>
+  <div class="pb"><i id="qBar" style="width:0"></i><s></s><u>1/5</u></div></div>
 
 <div class="main">
   <div class="card">
@@ -81,7 +81,7 @@
   <div class="card" id="detail"><div class="placeholder">ค้นหาแล้วเลือกบ้านทางซ้าย</div></div>
 </div>
 <div class="last" id="last">ล่าสุด: -</div>
-<div class="foot">Developed by Apichart Wanatampitak (Committee Member) · Version 2.7</div>
+<div class="foot">Developed by Apichart Wanatampitak (Committee Member) · Version 2.8</div>
 
 <div id="setup"><div class="box">
   <div style="font-size:22px;font-weight:800;margin-bottom:10px">ใส่ PIN (4 หลัก)</div>
@@ -94,7 +94,7 @@
 
 <script>
 (function(){
-  var PAGE_VERSION = '2.7', REFRESH_SEC = 30;
+  var PAGE_VERSION = '2.8', REFRESH_SEC = 30;
   var DEFAULT_API = 'https://script.google.com/macros/s/AKfycbyOMOoKcIShA6vWW-D0Rx39eI4GwHJY7XfOaRgxWO4jAay0qwX7NMEQF-VD-G-CutVp/exec';
   var $ = function(id){ return document.getElementById(id); };
   var API_URL = '', PIN = '';
@@ -129,15 +129,13 @@
   function showSum(s){
     if (!s) return;
     $('kTot').textContent = fmt(s.total); $('kAll').textContent = fmt(s.all); $('kOwn').textContent = fmt(s.owner); $('kPrx').textContent = fmt(s.proxy);
-    $('kPct').textContent = s.ratioPct.toFixed(2) + '%';
-    $('kRatio').textContent = fmt(s.ratio, 2) + ' จาก ' + fmt(s.allRatio, 2);
+    $('kPct').textContent = s.ratioPct.toFixed(1) + '%';
+    $('kRat').textContent = fmt(s.ratio, 2);
     var met = s.met, ql = s.quorumLabel || '1 ใน 5';
     $('qb').className = 'qb ' + (met ? 'yes' : 'no'); $('qb').querySelector('.ic').textContent = met ? '✔' : '⏳';
-    $('qT').textContent = met ? 'เปิดประชุมได้ — ครบ ' + ql + ' แล้ว' : 'ยังไม่ครบองค์ประชุม (' + ql + ')';
-    $('qD').textContent = met
-      ? 'ลงทะเบียนแล้ว ' + fmt(s.total) + ' หลัง (' + s.pct.toFixed(1) + '%) ถึงเกณฑ์ ' + fmt(s.needHouses) + ' หลังแล้ว'
-      : 'ลงทะเบียนแล้ว ' + fmt(s.total) + ' หลัง (' + s.pct.toFixed(1) + '%) · ต้องได้ ' + fmt(s.needHouses) + ' หลังขึ้นไป (' + ql + ' ของ ' + fmt(s.all) + ' หลัง) · ขาดอีก ' + fmt(s.shortHouses) + ' หลัง';
-    $('qBar').style.width = Math.min(100, s.pct) + '%';
+    $('qT').textContent = met ? 'เปิดประชุมได้ — เกิน ' + ql + ' แล้ว' : 'ยังไม่ครบองค์ประชุม (' + ql + ') · ขาดอีก ' + fmt(s.shortRatio, 2);
+    $('qD').textContent = 'คะแนนที่มาลงทะเบียนแล้ว ' + s.ratioPct.toFixed(1) + '% · ต้องเกิน ' + fmt(s.needRatio, 2);
+    $('qBar').style.width = Math.min(100, s.ratioPct) + '%';
   }
   function showRecent(rc){
     var el = $('last'); el.innerHTML = '';

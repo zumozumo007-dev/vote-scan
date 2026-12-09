@@ -41,18 +41,18 @@
   <div class="top"><img src="logo.png" alt=""><h1>ลงทะเบียนเข้าประชุมใหญ่</h1><div class="clk" id="clk">--:--</div></div>
   <div class="g">
     <div class="tile gp">
-      <div class="gt">บ้านที่มาลงทะเบียนแล้ว</div>
+      <div class="gt">คะแนนที่มาลงทะเบียนแล้ว</div>
       <svg width="820" height="528" viewBox="0 0 900 580" font-family="Sarabun, system-ui, sans-serif">
         <path d="M80 470 A370 370 0 0 1 820 470" fill="none" stroke="#e3e8ee" stroke-width="60" stroke-linecap="round"/>
         <path id="arc" d="M80 470 A370 370 0 0 1 80 470" fill="none" stroke="#e8711a" stroke-width="60" stroke-linecap="round"/>
         <line x1="187" y1="279" x2="106" y2="220" stroke="#13222f" stroke-width="12"/>
         <text x="112" y="200" font-size="46" font-weight="800" text-anchor="middle" fill="#13222f">1/5</text>
         <text id="pct" x="450" y="440" text-anchor="middle" font-size="150" font-weight="800" fill="#13222f">--%</text>
-        <text id="need" x="450" y="555" text-anchor="middle" font-size="50" font-weight="800" fill="#4a5b6b">ต้องได้ 91 หลังขึ้นไป</text>
+        <text id="need" x="450" y="555" text-anchor="middle" font-size="50" font-weight="800" fill="#4a5b6b">ต้องเกิน 157,875.84</text>
       </svg>
     </div>
     <div class="right">
-      <div class="tile"><small>ลงทะเบียนแล้ว</small><b><span id="tot" style="font-size:inherit;color:inherit">-</span> <span>หลัง</span></b></div>
+      <div class="two" style="grid-template-columns:1.55fr 1fr"><div class="tile" style="padding:0 30px;border-top:14px solid #f47b20"><small style="font-size:42px">อัตราส่วนกรรมสิทธิ์</small><b style="font-size:88px;line-height:1.05"><span id="rat" style="font-size:inherit;color:inherit">-</span></b></div><div class="tile" style="padding:0 30px;border-top:14px solid #13222f"><small style="font-size:42px">ลงทะเบียนแล้ว</small><b style="font-size:96px;line-height:1.05"><span id="tot" style="font-size:inherit;color:inherit">-</span> <span>หลัง</span></b></div></div>
       <div class="two">
         <div class="tile" style="border-top:14px solid #2f6fd0"><small>เจ้าของ</small><b id="own">-</b></div>
         <div class="tile" style="border-top:14px solid #e8711a"><small>มอบฉันทะ</small><b id="prx">-</b></div>
@@ -61,11 +61,11 @@
     </div>
   </div>
   <div id="foot" class="foot">🔄 อัปเดตอัตโนมัติทุก 30 วินาที · กำลังโหลด…</div>
-  <div class="ver" id="ver">Developed by Apichart Wanatampitak (Committee Member) · Version 2.7</div>
+  <div class="ver" id="ver">Developed by Apichart Wanatampitak (Committee Member) · Version 2.8</div>
 </div>
 <script>
 (function(){
-  var PAGE_VERSION = '2.7', REFRESH_SEC = 30;
+  var PAGE_VERSION = '2.8', REFRESH_SEC = 30;
   var API_URL = 'https://script.google.com/macros/s/AKfycbyOMOoKcIShA6vWW-D0Rx39eI4GwHJY7XfOaRgxWO4jAay0qwX7NMEQF-VD-G-CutVp/exec';
   try { var qp = new URLSearchParams(location.search).get('api'); if (qp) API_URL = qp; else API_URL = localStorage.getItem('vote_api') || API_URL; } catch(e) {}
   var $ = function(id){ return document.getElementById(id); };
@@ -86,15 +86,15 @@
   function fmt(n){ return Number(n).toLocaleString('th-TH'); }
   function show(s){
     var p = Math.round(s.pct * 10) / 10;
-    $('pct').textContent = p.toFixed(1) + '%'; arc(s.pct);
+    p = Math.round(s.ratioPct * 10) / 10; $('pct').textContent = p.toFixed(1) + '%'; arc(s.ratioPct); $('rat').textContent = Number(s.ratio).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
     $('arc').setAttribute('stroke', s.met ? '#12a150' : '#e8711a');
     $('tot').textContent = fmt(s.total); $('own').textContent = fmt(s.owner); $('prx').textContent = fmt(s.proxy);
     var st = $('st');
-    if (s.met) { st.className = 'st yes'; st.innerHTML = '<div class="t">✔ เปิดประชุมได้</div><div class="d">ครบ ' + (s.quorumLabel || '1 ใน 5') + ' แล้ว</div>'; }
-    else { st.className = 'st no'; st.innerHTML = '<div class="t">⏳ ยังไม่ครบองค์ประชุม (' + (s.quorumLabel || '1 ใน 5') + ')</div><div class="d">ขาดอีก ' + fmt(s.shortHouses) + ' หลัง</div>'; }
+    if (s.met) { st.className = 'st yes'; st.innerHTML = '<div class="t">✔ เปิดประชุมได้</div><div class="d">เกิน 1 ใน 5 แล้ว</div>'; }
+    else { st.className = 'st no'; st.innerHTML = '<div class="t">⏳ ยังไม่ครบองค์ประชุม (' + (s.quorumLabel || '1 ใน 5') + ')</div><div class="d">ขาดอีก ' + Number(s.shortRatio).toLocaleString('th-TH',{minimumFractionDigits:2}) + '</div>'; }
     $('foot').className = 'foot';
     $('foot').textContent = '🔄 อัปเดตอัตโนมัติทุก ' + REFRESH_SEC + ' วินาที · อัปเดตล่าสุด ' + s.at + ' น.';
-    if (s.needHouses) $('need').textContent = 'ต้องได้ ' + fmt(s.needHouses) + ' หลังขึ้นไป';
+    if (s.needRatio) $('need').textContent = 'ต้องเกิน ' + Number(s.needRatio).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
   }
   var last = '';
   function load(){

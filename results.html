@@ -77,12 +77,12 @@
 <div id="sum" class="stage">
   <div class="top"><img src="logo.png" alt=""><h1>สรุปมติที่ประชุม</h1></div>
   <div class="wrap"><table><thead><tr><th class="a">วาระ</th><th>เรื่อง</th><th class="r">มติที่ประชุม</th></tr></thead><tbody id="rows"></tbody></table></div>
-  <div class="foot">Developed by Apichart Wanatampitak (Committee Member) · Version 2.7</div>
+  <div class="foot">Developed by Apichart Wanatampitak (Committee Member) · Version 2.8</div>
 </div>
 <div id="nav"></div>
 <script>
 (function(){
-  var PAGE_VERSION = '2.7', REFRESH_SEC = 30;
+  var PAGE_VERSION = '2.8', REFRESH_SEC = 30;
   var API_URL = 'https://script.google.com/macros/s/AKfycbyOMOoKcIShA6vWW-D0Rx39eI4GwHJY7XfOaRgxWO4jAay0qwX7NMEQF-VD-G-CutVp/exec';
   try { var qp = new URLSearchParams(location.search).get('api'); if (qp) API_URL = qp; else API_URL = localStorage.getItem('vote_api') || API_URL; } catch(e) {}
   var $ = function(id){ return document.getElementById(id); };
@@ -93,7 +93,7 @@
   function pct(p){ return (Math.round(p * 10) / 10).toFixed(1) + '%'; }
 
   // วาระที่ไม่มีบัตรและไม่มีมติกรอกเอง (เช่น 7.2 ถ้าไม่ได้ใช้) ไม่ต้องแสดง ยกเว้นวาระหลัก
-  function visible(){ return data.filter(function(a){ return a.key !== '72' || a.houses > 0 || a.manual; }); }
+  function visible(){ return data.filter(function(a){ return !a.optional || a.houses > 0 || a.manual; }); }
   function keys(){ return visible().map(function(a){ return a.no; }).concat(['sum']); }
 
   function fit(){ fitTo(cur === 'sum' && data.length ? 'sum' : 'slide'); }
