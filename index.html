@@ -52,7 +52,7 @@
 </head>
 <body>
 <div id="setup" class="scr on">
-  <h1>สแกนบัตรลงคะแนน</h1>
+  <h1 style="display:flex;align-items:center;gap:12px"><img src="logo.png" alt="" style="width:52px;height:52px">สแกนบัตรลงคะแนน</h1>
   <label>1) เลือกทีม</label>
   <div class="teams">
     <button class="tbtn a" data-t="A">ทีม A</button>
@@ -68,7 +68,7 @@
 </div>
 
 <div id="scan" class="scr">
-  <div class="top"><span id="tb" class="badge a">ทีม A</span><span id="next">กำลังโหลด…</span></div>
+  <div class="top"><img src="logo.png" alt="" style="width:34px;height:34px"><span id="tb" class="badge a">ทีม A</span><span id="next">กำลังโหลด…</span></div>
   <div class="cam"><video id="v" playsinline muted autoplay></video><div id="aim" class="aim"></div>
     <div class="hint">เล็ง QR ของช่องที่ติ๊กให้อยู่ในกรอบ</div></div>
   <div id="res"><div id="rHouse">พร้อมสแกน</div><div id="rMain"></div><div id="rSub"></div></div>
@@ -80,7 +80,7 @@
   <input id="file" type="file" accept="image/*" capture="environment">
 </div>
 
-<div class="ver" id="ver">หน้าสแกน v1.2</div>
+<div class="ver" id="ver">หน้าสแกน v1.3</div>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script>
 (function(){
@@ -89,7 +89,7 @@
   var DEFAULT_API = 'https://script.google.com/macros/s/AKfycbyOMOoKcIShA6vWW-D0Rx39eI4GwHJY7XfOaRgxWO4jAay0qwX7NMEQF-VD-G-CutVp/exec';
   // =========================================================================
   var $ = function(id){ return document.getElementById(id); };
-  var PAGE_VERSION = '1.2';
+  var PAGE_VERSION = '1.3';
   function setServerVer(v){ if (v) $('ver').textContent = 'หน้าสแกน v' + PAGE_VERSION + ' · ระบบ Code.gs v' + v; }
   try { var qp = new URLSearchParams(location.search).get('api'); if (qp) API_URL = qp; } catch(e) {}
   if (!API_URL) { try { API_URL = localStorage.getItem('vote_api') || ''; } catch(e) {} }

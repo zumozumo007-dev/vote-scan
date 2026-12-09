@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ลงทะเบียนเข้าประชุม</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Sarabun",system-ui,sans-serif;background:#eef2f6;color:#13222f}
+  .top{background:#fff;border-bottom:6px solid #f47b20;display:flex;align-items:center;gap:14px;padding:8px 20px}
+  .top img{width:58px;height:58px}.top h1{font-size:24px;margin:0;flex:1}
+  .top .pt{color:#f47b20;font-weight:800}
+  .kpi{display:grid;grid-template-columns:1fr 1fr 1fr 1.3fr;gap:12px;padding:14px 20px 10px}
+  .k{background:#fff;border-radius:12px;padding:8px 14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .k small{color:#5b6b7a;font-size:14px;display:block}.k b{font-size:30px;font-weight:800}.k b span{font-size:16px;color:#5b6b7a}
+  .k .sub{font-size:12px;color:#6b7c8c}
+  .qb{margin:0 20px 14px;border-radius:14px;padding:10px 20px 26px;display:grid;grid-template-columns:auto 1fr;gap:2px 18px;align-items:center}
+  .qb .ic{font-size:48px;line-height:1}.qb .t{font-size:28px;font-weight:800}.qb .d{font-size:15px}
+  .qb.no{background:#fff4e5;border:3px solid #f0a040;color:#8a4b00}.qb.yes{background:#12a150;color:#fff;border:3px solid #0b7a3b}
+  .pb{grid-column:1/3;position:relative;height:18px;background:rgba(0,0,0,.12);border-radius:9px;margin-top:6px}
+  .pb i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;max-width:100%}.no .pb i{background:#f0a040}.yes .pb i{background:#fff}
+  .pb s{position:absolute;left:20%;top:-5px;bottom:-5px;width:4px;background:#13222f}
+  .pb u{position:absolute;left:20%;top:20px;font-size:12px;text-decoration:none;transform:translateX(-50%);white-space:nowrap}
+  .main{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;padding:0 20px}
+  .card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .search{display:flex;gap:8px;align-items:center;border:3px solid #2f80ed;border-radius:12px;padding:4px 12px}
+  .search input{flex:1;border:0;outline:0;font:inherit;font-size:28px;font-weight:800;letter-spacing:1px;min-width:0}
+  .search button{border:0;background:none;color:#999;font-size:18px;cursor:pointer}
+  .hint{color:#6b7c8c;font-size:14px;margin:6px 2px 10px}
+  #list{max-height:calc(100vh - 360px);min-height:200px;overflow:auto}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;border:2px solid #e3e9ef;margin-bottom:8px;font-size:18px;cursor:pointer}
+  .row:hover{border-color:#9cc0f5}.row.sel{border-color:#2f80ed;background:#eaf2fe}.row.done{background:#f3f5f7;color:#8a98a6}
+  .row .h{font-weight:800;font-size:22px;white-space:nowrap}.row .nm{font-size:17px;color:#33475b;margin-left:10px}
+  .row.done .nm{color:#8a98a6}.row .s{color:#6b7c8c;font-size:15px;white-space:nowrap}
+  .tag{font-size:14px;padding:3px 8px;border-radius:6px;background:#d9ead3;color:#1e6b33;white-space:nowrap}
+  .empty{color:#6b7c8c;padding:20px;text-align:center}
+  .big{font-size:40px;font-weight:800}
+  .owner{font-size:24px;font-weight:800;background:#fff7ef;border-left:6px solid #f47b20;padding:8px 12px;border-radius:8px;margin:4px 0 6px}
+  .sub{color:#5b6b7a;font-size:16px;margin-bottom:14px}
+  .cb{display:flex;align-items:center;gap:14px;border:3px solid #d0d9e2;border-radius:14px;padding:12px 16px;font-size:24px;font-weight:800;margin-bottom:10px;cursor:pointer}
+  .cb .box{width:34px;height:34px;flex:none;border:3px solid #6b7c8c;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff}
+  .cb.on{border-color:#12a150;background:#e8f7ee}.cb.on .box{background:#12a150;border-color:#12a150}
+  .cb small{display:block;font-size:14px;font-weight:400;color:#5b6b7a}
+  .btn{width:100%;font:inherit;font-size:26px;font-weight:800;padding:14px;border:0;border-radius:14px;background:#12a150;color:#fff;margin-top:6px;cursor:pointer}
+  .btn:disabled{opacity:.45;cursor:default}.btn.red{background:#c0392b}.btn.gray{background:#8a98a6}
+  .msg{margin-top:12px;border-radius:12px;padding:12px 14px;font-size:20px;font-weight:800;display:none}
+  .msg.ok{display:block;background:#12a150;color:#fff}.msg.err{display:block;background:#c0392b;color:#fff}
+  .note{font-size:13px;color:#6b7c8c;margin:-4px 0 6px}
+  .placeholder{color:#8a98a6;font-size:20px;text-align:center;padding:60px 10px}
+  .last{margin:14px 20px;background:#fff;border-radius:12px;padding:10px 16px;font-size:15px;color:#33475b}
+  .last b{color:#12a150}
+  .foot{text-align:center;color:#8a98a6;font-size:12px;padding-bottom:10px}
+  .foot a{color:#8a98a6}
+  #setup{position:fixed;inset:0;background:rgba(15,26,36,.85);display:none;align-items:center;justify-content:center;z-index:9}
+  #setup .box{background:#fff;border-radius:16px;padding:24px;width:min(420px,92vw)}
+  #setup input{width:100%;font-size:30px;padding:8px;text-align:center;letter-spacing:8px;border:2px solid #c9d3dd;border-radius:10px}
+  #setup .u{font-size:13px;letter-spacing:0;text-align:left;margin-top:8px;display:none}
+  @media (max-width:860px){.kpi{grid-template-columns:1fr 1fr}.main{grid-template-columns:1fr}#list{max-height:none}}
+</style>
+</head>
+<body>
+<div class="top"><img src="logo.png" alt=""><h1>ลงทะเบียนเข้าประชุมใหญ่ — iniZio rama2</h1><span class="pt" id="clk"></span></div>
+
+<div class="kpi">
+  <div class="k" style="border-top:5px solid #13222f"><small>ลงทะเบียนแล้ว (รวม)</small><b><em id="kTot" style="font-style:normal">-</em> <span>/ <em id="kAll" style="font-style:normal">451</em> หลัง</span></b></div>
+  <div class="k" style="border-top:5px solid #2f6fd0"><small>เจ้าของมาเอง</small><b><em id="kOwn" style="font-style:normal">-</em> <span>หลัง</span></b></div>
+  <div class="k" style="border-top:5px solid #e8711a"><small>มอบฉันทะ</small><b><em id="kPrx" style="font-style:normal">-</em> <span>หลัง</span></b></div>
+  <div class="k" style="border-top:5px solid #f47b20"><small>อัตราส่วนกรรมสิทธิ์ที่มาเข้าร่วมประชุม</small><b id="kPct">-</b><div class="sub" id="kRatio"></div></div>
+</div>
+<div id="qb" class="qb no"><div class="ic">⏳</div><div><div class="t" id="qT">กำลังโหลด…</div><div class="d" id="qD"></div></div>
+  <div class="pb"><i id="qBar" style="width:0"></i><s></s><u>เกณฑ์ 1/5</u></div></div>
+
+<div class="main">
+  <div class="card">
+    <div class="search"><span>🔍</span><input id="q" autocomplete="off" inputmode="search" placeholder="บ้านเลขที่ หรือชื่อ"><button id="clr" type="button">ล้าง ✕</button></div>
+    <div class="hint">พิมพ์เลขบ้าน (เช่น 12 หรือ 29/012) หรือชื่อเจ้าของ แล้วกดเลือก (กด Enter = เลือกบ้านแรก)</div>
+    <div id="list"><div class="empty">กำลังโหลดรายชื่อ…</div></div>
+  </div>
+  <div class="card" id="detail"><div class="placeholder">ค้นหาแล้วเลือกบ้านทางซ้าย</div></div>
+</div>
+<div class="last" id="last">ล่าสุด: -</div>
+<div class="foot"><span id="ver">หน้าลงทะเบียน v1.0</span> · <a href="#" id="chg">เปลี่ยน PIN / ลิงก์ระบบ</a></div>
+
+<div id="setup"><div class="box">
+  <div style="font-size:22px;font-weight:800;margin-bottom:10px">ใส่ PIN (4 หลัก)</div>
+  <input id="pin" type="tel" inputmode="numeric" maxlength="4" autocomplete="off">
+  <input id="api" class="u" type="url">
+  <button class="btn" id="go" style="margin-top:14px">เข้าสู่ระบบ</button>
+  <div style="margin-top:8px;font-size:13px"><a href="#" id="showApi">เปลี่ยนลิงก์ระบบ</a></div>
+  <div id="sErr" style="color:#c0392b;margin-top:8px;min-height:20px"></div>
+</div></div>
+
+<script>
+(function(){
+  var PAGE_VERSION = '1.0', REFRESH_SEC = 30;
+  var DEFAULT_API = 'https://script.google.com/macros/s/AKfycbyOMOoKcIShA6vWW-D0Rx39eI4GwHJY7XfOaRgxWO4jAay0qwX7NMEQF-VD-G-CutVp/exec';
+  var $ = function(id){ return document.getElementById(id); };
+  var API_URL = '', PIN = '';
+  try { API_URL = new URLSearchParams(location.search).get('api') || localStorage.getItem('vote_api') || DEFAULT_API; PIN = localStorage.getItem('reg_pin') || ''; } catch(e) { API_URL = DEFAULT_API; }
+
+  var houses = [], byHouse = {}, sel = null, type = 'เจ้าของ', busy = false, confirmCancel = false, audio = null;
+
+  function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function fmt(n, d){ return Number(n).toLocaleString('th-TH', {minimumFractionDigits: d || 0, maximumFractionDigits: d || 0}); }
+  function api(body){
+    body.pin = PIN;
+    return fetch(API_URL, {method:'POST', body: JSON.stringify(body), redirect:'follow'}).then(function(r){ return r.json(); })
+      .then(function(r){ if (r && r.server) $('ver').textContent = 'หน้าลงทะเบียน v' + PAGE_VERSION + ' · Code.gs v' + r.server; return r; });
+  }
+  function beep(ok){
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      var tones = ok ? [[1318.5,0,.18,'sine'],[2637,0,.12,'sine'],[1760,.11,.55,'sine'],[3520,.11,.3,'sine']] : [[220,0,.32,'square'],[175,.38,.45,'square']];
+      tones.forEach(function(t){
+        var o = audio.createOscillator(), g = audio.createGain(); o.type = t[3]; o.frequency.value = t[0];
+        var vol = t[0] > 2000 ? .12 : .38;
+        g.gain.setValueAtTime(.0001, audio.currentTime + t[1]); g.gain.exponentialRampToValueAtTime(vol, audio.currentTime + t[1] + .008);
+        g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + t[1] + t[2]);
+        o.connect(g); g.connect(audio.destination); o.start(audio.currentTime + t[1]); o.stop(audio.currentTime + t[1] + t[2] + .02);
+      });
+    } catch(e) {}
+  }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  setInterval(function(){ var d = new Date(); $('clk').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' น.'; }, 1000);
+
+  // ---------- สรุป + องค์ประชุม ----------
+  function showSum(s){
+    if (!s) return;
+    $('kTot').textContent = fmt(s.total); $('kAll').textContent = fmt(s.all); $('kOwn').textContent = fmt(s.owner); $('kPrx').textContent = fmt(s.proxy);
+    $('kPct').textContent = (Math.round(s.pct * 100) / 100).toFixed(2) + '%';
+    $('kRatio').textContent = fmt(s.ratio, 2) + ' จาก ' + fmt(s.allRatio, 2);
+    $('qb').className = 'qb ' + (s.met ? 'yes' : 'no');
+    $('qb').querySelector('.ic').textContent = s.met ? '✔' : '⏳';
+    var ql = s.quorumLabel || '1 ใน 5';
+    $('qT').textContent = s.met ? 'เปิดประชุมได้ — ครบ ' + ql + ' แล้ว' : 'ยังไม่ครบองค์ประชุม (' + ql + ')';
+    $('qD').textContent = s.met
+      ? 'อัตราส่วนที่มา ' + fmt(s.ratio, 2) + ' (' + s.pct.toFixed(2) + '%) ถึงเกณฑ์ ' + fmt(s.need, 2) + ' แล้ว'
+      : 'ตอนนี้ ' + fmt(s.ratio, 2) + ' (' + s.pct.toFixed(2) + '%) · ต้องได้ไม่น้อยกว่า ' + fmt(s.need, 2) + ' (ประมาณ ' + s.needHouses + ' หลัง) · ขาดอีก ' + fmt(s.shortRatio, 2);
+    $('qBar').style.width = Math.min(100, s.pct) + '%';
+  }
+  function showRecent(rc){
+    var el = $('last'); el.innerHTML = '';
+    el.appendChild(document.createTextNode('ล่าสุด: '));
+    if (!rc || !rc.length) { el.appendChild(document.createTextNode('-')); return; }
+    rc.forEach(function(r, i){
+      var b = document.createElement('b'); b.textContent = '✓ ' + r[0] + ' ' + r[1]; el.appendChild(b);
+      el.appendChild(document.createTextNode(' ' + r[2] + (i < rc.length - 1 ? ' · ' : '')));
+    });
+  }
+
+  // ---------- โหลดรายชื่อ ----------
+  function load(silent){
+    return api({action:'houses'}).then(function(r){
+      if (!r.ok) throw new Error(r.error || 'โหลดไม่สำเร็จ');
+      houses = r.list.map(function(x){ return {h:x[0], soi:x[1], ratio:x[2], name:x[3], type:x[4], time:x[5], num:parseInt(x[0].split('/')[1], 10)}; });
+      byHouse = {}; houses.forEach(function(x){ byHouse[x.h] = x; });
+      if (sel) sel = byHouse[sel.h] || null;
+      showSum(r.sum); showRecent(r.recent); render(); if (!busy && !confirmCancel) detail();
+      return r;
+    }).catch(function(e){ if (!silent) throw e; });
+  }
+
+  // ---------- ค้นหา ----------
+  function match(q){
+    q = q.trim(); if (!q) return [];
+    var digits = q.replace(/^29\s*\/\s*/, '');
+    if (/^\d+$/.test(digits)) {
+      var n = parseInt(digits, 10);
+      var exact = houses.filter(function(x){ return x.num === n; });
+      var part = houses.filter(function(x){ return x.num !== n && String(x.num).indexOf(digits.replace(/^0+/, '') || '0') >= 0; });
+      return exact.concat(part).slice(0, 40);
+    }
+    var t = q.toLowerCase();
+    return houses.filter(function(x){ return x.name.toLowerCase().indexOf(t) >= 0 || ('ซอย ' + x.soi) === q; }).slice(0, 40);
+  }
+  function render(){
+    var q = $('q').value, list = $('list'), res = match(q);
+    if (!houses.length) return;
+    if (!q.trim()) { list.innerHTML = '<div class="empty">พิมพ์บ้านเลขที่หรือชื่อเพื่อค้นหา</div>'; return; }
+    if (!res.length) { list.innerHTML = '<div class="empty">ไม่พบ "' + esc(q) + '" ในทะเบียน 451 หลัง</div>'; return; }
+    list.innerHTML = res.map(function(x){
+      var right = x.type ? '<span class="tag">ลงแล้ว ' + esc(x.time) + ' · ' + esc(x.type) + '</span>' : '<span class="s">ซอย ' + esc(x.soi) + (sel && sel.h === x.h ? ' ▶' : '') + '</span>';
+      return '<div class="row' + (x.type ? ' done' : '') + (sel && sel.h === x.h ? ' sel' : '') + '" data-h="' + esc(x.h) + '"><span><span class="h">' + esc(x.h) + '</span>' +
+             (x.name ? '<span class="nm">' + esc(x.name) + '</span>' : '') + '</span>' + right + '</div>';
+    }).join('');
+  }
+  $('list').onclick = function(e){ var r = e.target.closest('.row'); if (r) pick(r.dataset.h); };
+  $('q').oninput = render;
+  $('q').onkeydown = function(e){ if (e.key === 'Enter') { var res = match($('q').value); if (res.length) pick(res[0].h); } };
+  $('clr').onclick = function(){ $('q').value = ''; render(); $('q').focus(); };
+
+  function pick(h){ sel = byHouse[h]; type = 'เจ้าของ'; confirmCancel = false; render(); detail(); }
+
+  // ---------- รายละเอียด + ลงทะเบียน ----------
+  function detail(msg){
+    var d = $('detail');
+    if (!sel) { d.innerHTML = '<div class="placeholder">ค้นหาแล้วเลือกบ้านทางซ้าย</div>' + (msg || ''); return; }
+    var x = sel, h = '<div class="big">บ้าน ' + esc(x.h) + '</div>';
+    if (x.name) h += '<div class="owner">' + esc(x.name) + '</div>';
+    h += '<div class="sub">' + (x.name ? 'เจ้าของกรรมสิทธิ์ · ' : '') + 'ซอย ' + esc(x.soi) + ' · อัตราส่วนกรรมสิทธิ์ ' + fmt(x.ratio, 2) + '</div>';
+    if (x.type) {
+      h += '<div class="msg ok" style="display:block;background:#e8f7ee;color:#1e6b33">✓ ลงทะเบียนแล้ว เวลา ' + esc(x.time) + ' น. (' + esc(x.type) + ')</div>';
+      h += '<button class="btn ' + (confirmCancel ? 'red' : 'gray') + '" id="cancel">' + (confirmCancel ? 'กดอีกครั้งเพื่อยืนยันยกเลิก' : 'ยกเลิกการลงทะเบียนบ้านนี้') + '</button>';
+    } else {
+      h += cb('เจ้าของ', 'เจ้าของมาเอง', 'เจ้าของบ้าน / ผู้มีชื่อในโฉนด') + cb('มอบฉันทะ', 'มอบฉันทะ', 'ผู้รับมอบฉันทะ ถือหนังสือมอบฉันทะมา');
+      h += '<div class="note">เลือกได้ช่องเดียว: ติ๊กมอบฉันทะ ช่องเจ้าของจะหลุดเอง</div>';
+      h += '<button class="btn" id="reg"' + (busy ? ' disabled' : '') + '>' + (busy ? 'กำลังบันทึก…' : '✓ ลงทะเบียน') + '</button>';
+    }
+    d.innerHTML = h + (msg || '');
+    d.querySelectorAll('.cb').forEach(function(el){ el.onclick = function(){ type = el.dataset.t; detail(); }; });
+    if ($('reg')) $('reg').onclick = doReg;
+    if ($('cancel')) $('cancel').onclick = doCancel;
+  }
+  function cb(t, label, sub){
+    var on = type === t;
+    return '<div class="cb' + (on ? ' on' : '') + '" data-t="' + t + '"><div class="box">' + (on ? '✓' : '') + '</div><div>' + label +
+      (t === 'เจ้าของ' && on ? ' <span style="font-size:13px;color:#12a150;font-weight:400">(ค่าเริ่มต้น)</span>' : '') + '<small>' + sub + '</small></div></div>';
+  }
+  function note(cls, t){ return '<div class="msg ' + cls + '">' + esc(t) + '</div>'; }
+  function doReg(){
+    if (!sel || busy) return; busy = true; detail();
+    var h = sel.h, t = type;
+    api({action:'register', house:h, type:t}).then(function(r){
+      busy = false;
+      if (!r.ok) { beep(false); load(true).then(function(){ detail(note('err', '⛔ ' + r.error)); }); return; }
+      beep(true); showSum(r.sum);
+      var done = '✓ ลงทะเบียนสำเร็จ: ' + h + ' (' + t + ')';
+      sel = null; $('q').value = ''; render(); detail(note('ok', done)); $('q').focus();
+      load(true).then(function(){ if (!sel) detail(note('ok', done)); });
+    }).catch(function(e){ busy = false; beep(false); detail(note('err', 'ส่งข้อมูลไม่สำเร็จ ลองใหม่ (' + e.message + ')')); });
+  }
+  function doCancel(){
+    if (!sel) return;
+    if (!confirmCancel) { confirmCancel = true; detail(); setTimeout(function(){ if (confirmCancel) { confirmCancel = false; detail(); } }, 5000); return; }
+    confirmCancel = false; var h = sel.h;
+    api({action:'unregister', house:h}).then(function(r){
+      if (!r.ok) { detail(note('err', r.error)); return; }
+      showSum(r.sum); load(true).then(function(){ detail(note('ok', 'ยกเลิกการลงทะเบียนบ้าน ' + h + ' แล้ว')); });
+    }).catch(function(e){ detail(note('err', 'ยกเลิกไม่สำเร็จ (' + e.message + ')')); });
+  }
+
+  // ---------- เข้าสู่ระบบ ----------
+  function openSetup(err){ $('setup').style.display = 'flex'; $('pin').value = PIN; $('api').value = API_URL; $('sErr').textContent = err || ''; $('pin').focus(); }
+  $('showApi').onclick = function(e){ e.preventDefault(); $('api').style.display = 'block'; };
+  $('chg').onclick = function(e){ e.preventDefault(); openSetup(); };
+  $('pin').onkeydown = function(e){ if (e.key === 'Enter') $('go').click(); };
+  $('go').onclick = function(){
+    PIN = $('pin').value.trim(); API_URL = $('api').value.trim() || DEFAULT_API;
+    try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch(e) {}
+    $('sErr').textContent = 'กำลังตรวจ…';
+    load(false).then(function(r){
+      try { localStorage.setItem('reg_pin', PIN); localStorage.setItem('vote_api', API_URL); } catch(e) {}
+      $('setup').style.display = 'none'; $('q').focus();
+      if (!r.names) $('list').insertAdjacentHTML('beforebegin', '');
+    }).catch(function(e){ $('sErr').textContent = e.message; });
+  };
+  if (PIN) load(false).then(function(){ $('q').focus(); }).catch(function(e){ openSetup(e.message); }); else openSetup();
+  setInterval(function(){ if ($('setup').style.display !== 'flex') load(true); }, REFRESH_SEC * 1000);   // ซิงก์กับจุดลงทะเบียนอื่น
+})();
+</script>
+</body>
+</html>
