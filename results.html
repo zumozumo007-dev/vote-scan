@@ -72,6 +72,15 @@
     #nav,#slide{display:none!important}
     #sum{display:flex!important;position:static;transform:none!important;zoom:0.638;height:1754px;box-shadow:none}
   }
+  /* v3.0 LOADING แถบเล็ก มุมขวาล่าง แสดงเฉพาะตอนกำลังดึงผล ไม่ดันหน้าจอ */
+  #ldp{position:fixed;right:18px;bottom:64px;display:none;align-items:center;gap:10px;background:#fff;border:3px solid #13222f;border-radius:12px;padding:8px 14px;box-shadow:0 6px 18px rgba(19,34,47,.25);z-index:20;font-family:"Sarabun",system-ui,sans-serif}
+  #ldp.on{display:flex}
+  #ldp b{font:900 18px system-ui,sans-serif;letter-spacing:3px;color:#13222f}
+  #ldp .ldbar{display:flex;width:140px;height:26px;border:3px solid #13222f;border-radius:6px;padding:3px;gap:3px;box-sizing:border-box}
+  #ldp .ldbar i{flex:1;border-radius:2px;background:transparent;animation:ldfill 1.8s infinite}
+  #ldp span{font-size:16px;font-weight:700;color:#13222f}
+  @keyframes ldfill{0%,4%{background:transparent}9%,82%{background:#f47b20}92%,100%{background:transparent}}
+  @media print{#ldp{display:none!important}}
 </style>
 </head>
 <body>
@@ -79,12 +88,13 @@
 <div id="sum" class="stage">
   <div class="top"><img src="logo.png" alt=""><h1>สรุปมติที่ประชุม</h1><div class="clk"></div></div>
   <div class="wrap"><table><thead><tr><th class="a">วาระ</th><th>เรื่อง</th><th class="r">มติที่ประชุม</th></tr></thead><tbody id="rows"></tbody></table></div>
-  <div class="foot">Developed by Apichart Wanatampitak (Committee Member) · Version 2.9</div>
+  <div class="foot">Developed by Apichart Wanatampitak (Committee Member) · Version 3.0</div>
 </div>
 <div id="nav"></div>
+<div id="ldp"><b>LOADING</b><span class="ldbar"><i style="animation-delay:0.00s"></i><i style="animation-delay:0.12s"></i><i style="animation-delay:0.24s"></i><i style="animation-delay:0.36s"></i><i style="animation-delay:0.48s"></i><i style="animation-delay:0.60s"></i><i style="animation-delay:0.72s"></i><i style="animation-delay:0.84s"></i><i style="animation-delay:0.96s"></i><i style="animation-delay:1.08s"></i></span><span>กำลังดึงผลล่าสุด…</span></div>
 <script>
 (function(){
-  var PAGE_VERSION = '2.9';   // v2.9: ไม่ดึงข้อมูลเองทุก 30 วิ (จอไม่กระพริบ) — กด R / ปุ่ม 🔄 / เปลี่ยนวาระ จึงดึงผลล่าสุด
+  var PAGE_VERSION = '3.0';   // v3.0: อัปเดตเองเมื่อข้อมูลเปลี่ยน (ถามเลขเวอร์ชันทุก 3 วิ) + กด R / ปุ่ม 🔄 / เปลี่ยนวาระ ก็ดึงได้ · ผลไม่เปลี่ยน = ไม่วาดใหม่ (ไม่กระพริบ)
   var API_URL = 'https://script.google.com/macros/s/AKfycbyOMOoKcIShA6vWW-D0Rx39eI4GwHJY7XfOaRgxWO4jAay0qwX7NMEQF-VD-G-CutVp/exec';
   try { var qp = new URLSearchParams(location.search).get('api'); if (qp) API_URL = qp; } catch(e) {}
   var $ = function(id){ return document.getElementById(id); };
@@ -153,7 +163,7 @@
       var a = visible().filter(function(x){ return x.no === k; })[0];
       return '<button data-k="' + esc(k) + '" class="' + (k === cur ? 'cur ' : '') + (a && a.ready ? 'rd' : '') + '">' + (k === 'sum' ? 'สรุปมติ' : esc(k)) + '</button>';
     }).join('');
-    nav += '<button data-k="reload">🔄 ดึงผลล่าสุด (R)</button><span class="msg">' + (err ? '⚠ เชื่อมต่อไม่ได้ กด R ลองใหม่ · ' : (loading ? '⏳ กำลังดึงผล… · ' : '')) + 'อัปเดตล่าสุด ' + (at || '-') + ' น. · ← → เปลี่ยนวาระ</span>';
+    nav += '<button data-k="reload">🔄 ดึงผลล่าสุด (R)</button><span class="msg">' + (err ? '⚠ เชื่อมต่อไม่ได้ กด R ลองใหม่ · ' : (loading ? '⏳ กำลังดึงผล… · ' : '🟢 อัปเดตเองเมื่อผลเปลี่ยน · ')) + 'อัปเดตล่าสุด ' + (at || '-') + ' น. · ← → เปลี่ยนวาระ</span>';
     $('nav').innerHTML = nav;
     fit();
   }
@@ -176,23 +186,35 @@
   addEventListener('mousemove', wake); wake();
 
   // ดึงผลเฉพาะเมื่อสั่ง (ไม่ดึงเองเป็นรอบ ๆ) · ระหว่างดึงจอเดิมค้างไว้ · ถ้าผลไม่เปลี่ยนจะไม่วาดใหม่ (ไม่กระพริบ)
-  var loading = false, lastJson = '';
+  var loading = false, lastJson = '', ver = '', t0 = 0;
+  function ldp(on){ var el = $('ldp'); if (on) { t0 = Date.now(); el.className = 'on'; } else setTimeout(function(){ if (!loading) el.className = ''; }, Math.max(0, 700 - (Date.now() - t0))); }
   function load(){
-    if (loading) return; loading = true; navOnly();
-    fetch(API_URL, {method:'POST', body: JSON.stringify({action:'results'}), redirect:'follow'})
+    if (loading) return Promise.resolve(); loading = true; navOnly(); ldp(true);
+    return fetch(API_URL, {method:'POST', body: JSON.stringify({action:'results'}), redirect:'follow'})
       .then(function(r){ return r.json(); })
       .then(function(s){
         if (!s || !s.ok) throw new Error(s && s.error || 'ข้อมูลไม่ถูกต้อง');
         var j = JSON.stringify(s.agendas || []); at = s.at; err = false; loading = false;
         if (j !== lastJson) { lastJson = j; data = s.agendas || []; render(); } else { navOnly(); var f = document.querySelector('#slide .foot'); if (f) f.innerHTML = f.innerHTML.replace(/ข้อมูล ณ [^ ]+ น\./, 'ข้อมูล ณ ' + esc(at) + ' น.'); }
       })
-      .catch(function(){ loading = false; err = true; if (!data.length) render(); else navOnly(); });
+      .catch(function(){ loading = false; err = true; if (!data.length) render(); else navOnly(); })
+      .then(function(){ ldp(false); });
   }
-  function navOnly(){ var m = document.querySelector('#nav .msg'); if (m) m.textContent = (err ? '⚠ เชื่อมต่อไม่ได้ กด R ลองใหม่ · ' : (loading ? '⏳ กำลังดึงผล… · ' : '')) + 'อัปเดตล่าสุด ' + (at || '-') + ' น. · ← → เปลี่ยนวาระ'; }
+  // v3.0: ถามเลขเวอร์ชันข้อมูลทุก 3 วินาที (เบามาก) — มีการสแกน/แก้ในชีต เลขจะเปลี่ยน จึงดึงผลใหม่เอง
+  function poll(){
+    fetch(API_URL, {method:'POST', body: JSON.stringify({action:'ver'}), redirect:'follow'}).then(function(r){ return r.json(); })
+      .then(function(r){
+        var v = r && r.ok && r.v ? r.v.res : '';
+        if (v && ver && v !== ver) { ver = v; return load(); }
+        if (v) ver = v;
+      }).catch(function(){})
+      .then(function(){ setTimeout(poll, 3000); });
+  }
+  function navOnly(){ var m = document.querySelector('#nav .msg'); if (m) m.textContent = (err ? '⚠ เชื่อมต่อไม่ได้ กด R ลองใหม่ · ' : (loading ? '⏳ กำลังดึงผล… · ' : '🟢 อัปเดตเองเมื่อผลเปลี่ยน · ')) + 'อัปเดตล่าสุด ' + (at || '-') + ' น. · ← → เปลี่ยนวาระ'; }
   function pad(n){ return (n < 10 ? '0' : '') + n; }
   function now(){ var d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); }
   setInterval(function(){ var t = now(); document.querySelectorAll('.clk').forEach(function(el){ el.textContent = t; }); }, 500);
-  render(); load();
+  render(); load(); setTimeout(poll, 3000);
 
   // ไม่ให้จอดับ/พักหน้าจอ ระหว่างเปิดค้างไว้ (Chrome)
   function keepAwake(){ try { if ('wakeLock' in navigator && document.visibilityState === 'visible') navigator.wakeLock.request('screen').catch(function(){}); } catch(e) {} }

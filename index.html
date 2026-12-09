@@ -82,7 +82,7 @@
   <div id="savedBox" class="saved" style="display:none"><span>✓ เครื่องนี้จำ PIN ไว้แล้ว</span><button id="logout" class="link" type="button">ออกจากระบบ</button></div>
   <button id="start" class="go" disabled>เริ่มสแกน</button>
   <div id="smsg" class="msg"></div>
-  <div class="ver">Developed by Apichart Wanatampitak (Committee Member) · Version 2.9</div>
+  <div class="ver">Developed by Apichart Wanatampitak (Committee Member) · Version 3.0</div>
 </div>
 
 <div id="scan" class="scr">
@@ -96,7 +96,7 @@
     <button id="photo">ถ่ายรูปแทน</button>
     <button id="back">เปลี่ยนทีม</button>
   </div>
-  <div class="ver">Developed by Apichart Wanatampitak (Committee Member) · Version 2.9</div>
+  <div class="ver">Developed by Apichart Wanatampitak (Committee Member) · Version 3.0</div>
   <input id="file" type="file" accept="image/*" capture="environment">
 </div>
 
@@ -109,7 +109,7 @@
   // ===== ลิงก์ Web App ของระบบ (ฝังไว้ใน code ไม่มีปุ่มเปลี่ยน) =====
   var API_URL = 'https://script.google.com/macros/s/AKfycbyOMOoKcIShA6vWW-D0Rx39eI4GwHJY7XfOaRgxWO4jAay0qwX7NMEQF-VD-G-CutVp/exec';
   try { var qp = new URLSearchParams(location.search).get('api'); if (qp) API_URL = qp; localStorage.removeItem('vote_api'); } catch(e) {}
-  var PAGE_VERSION = '2.9', TIMEOUT_MS = 20000, HOLD_OK = 1500, HOLD_ERR = 3000, POLL_MS = 1000;
+  var PAGE_VERSION = '3.0', TIMEOUT_MS = 20000, HOLD_OK = 1500, HOLD_ERR = 3000, POLL_MS = 1000;
   var $ = function(id){ return document.getElementById(id); };
 
   // ---------- เรียก Apps Script (text/plain = ไม่มี CORS preflight) + timeout 20 วินาที ----------
@@ -275,6 +275,13 @@
     if (readCount < 2) return;                // อ่านได้ค่าเดิม 2 ครั้งติดกันจึงบันทึก
     readCount = 0;
     if (!pend.waiting) { tip('gray', 'ยังไม่มีบ้านเลขที่รอสแกน · ให้คนโน้ตบุ๊กพิมพ์บ้านเลขที่ก่อน'); poll(); return; }
+    // v3.0: เช็คผิดวาระที่มือถือก่อน (ไม่ต้องรอส่งไป Google) — Google ยังเช็คซ้ำอีกชั้นตอนบันทึก
+    if (pend.key && txt.split('-')[0] !== String(pend.key)) {
+      lockedCode = txt; lockedSeen = now; beep(false);
+      overlay('err', '⛔', 'ผิดวาระ ไม่บันทึก', 'บ้านเลขที่', pend.house, 'กำลังนับวาระ ' + pend.agenda,
+        'บัตรใบนี้ไม่ใช่วาระ ' + pend.agenda + ' (QR ' + txt + ')\nแยกบัตรใบนี้ไว้', HOLD_ERR);
+      return;
+    }
     submit(txt);
   }
 

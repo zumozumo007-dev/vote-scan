@@ -63,6 +63,15 @@
   #setup .box{background:#fff;border-radius:16px;padding:24px;width:min(420px,92vw)}
   #setup input{width:100%;font-size:30px;padding:8px;text-align:center;letter-spacing:10px;border:2px solid #c9d3dd;border-radius:10px;-webkit-text-security:disc}
   @media (max-width:860px){body{overflow:auto;display:block}.kpi{grid-template-columns:1fr 1fr}.main{grid-template-columns:1fr}#list{max-height:50vh}.bot{flex-wrap:wrap}}
+  /* v3.0 LOADING (แถบช่องสีส้ม กรอบกรมท่า) */
+  .ldov{position:fixed;inset:0;background:rgba(244,246,248,.82);display:none;align-items:center;justify-content:center;z-index:900;backdrop-filter:blur(2px)}
+  .ldov.on{display:flex}
+  .ldcard{background:#fff;border-radius:22px;box-shadow:0 18px 50px rgba(19,34,47,.25);padding:34px 48px 30px;text-align:center;border-top:8px solid #f47b20}
+  .ldt{font-weight:900;font-size:44px;line-height:1;letter-spacing:6px;color:#13222f;margin-bottom:16px;font-family:system-ui,sans-serif}
+  .ldbar{display:flex;gap:6px;width:460px;max-width:70vw;height:54px;border:6px solid #13222f;border-radius:10px;padding:6px;box-sizing:border-box;margin:0 auto}
+  .ldbar i{flex:1;border-radius:3px;background:transparent;animation:ldfill 1.8s infinite}
+  @keyframes ldfill{0%,4%{background:transparent}9%,82%{background:#f47b20}92%,100%{background:transparent}}
+  .lds{font-weight:700;font-size:28px;line-height:1.4;color:#13222f;margin-top:18px}.lds small{display:block;font-size:20px;font-weight:400;color:#6b7c8c}
 </style>
 </head>
 <body>
@@ -86,8 +95,9 @@
   <div class="card" id="detail"><div class="placeholder">ค้นหาแล้วเลือกบ้านทางซ้าย</div></div>
 </div>
 <div class="bot"><div class="last" id="last">ล่าสุด: -</div><button class="out" id="logout" type="button">ออกจากระบบ</button>
-<div class="foot">Developed by Apichart Wanatampitak (Committee Member) · Version 2.9</div></div>
+<div class="foot">Developed by Apichart Wanatampitak (Committee Member) · Version 3.0</div></div>
 
+<div class="ldov" id="ld"><div class="ldcard"><div class="ldt">LOADING</div><div class="ldbar"><i style="animation-delay:0.00s"></i><i style="animation-delay:0.12s"></i><i style="animation-delay:0.24s"></i><i style="animation-delay:0.36s"></i><i style="animation-delay:0.48s"></i><i style="animation-delay:0.60s"></i><i style="animation-delay:0.72s"></i><i style="animation-delay:0.84s"></i><i style="animation-delay:0.96s"></i><i style="animation-delay:1.08s"></i></div><div class="lds" id="ldMsg"></div></div></div>
 <div id="setup"><div class="box">
   <div style="font-size:22px;font-weight:800;margin-bottom:10px">ใส่ PIN (4 หลัก)</div>
   <input id="pin" type="tel" inputmode="numeric" maxlength="4" autocomplete="off" autocorrect="off" spellcheck="false">
@@ -98,7 +108,7 @@
 
 <script>
 (function(){
-  var PAGE_VERSION = '2.9', REFRESH_SEC = 30;
+  var PAGE_VERSION = '3.0', POLL_SEC = 3;
   var DEFAULT_API = 'https://script.google.com/macros/s/AKfycbyOMOoKcIShA6vWW-D0Rx39eI4GwHJY7XfOaRgxWO4jAay0qwX7NMEQF-VD-G-CutVp/exec';
   var $ = function(id){ return document.getElementById(id); };
   var API_URL = '', PIN = '';
@@ -106,7 +116,7 @@
   API_URL = DEFAULT_API;
   try { var qa = new URLSearchParams(location.search).get('api'); if (qa) API_URL = qa; PIN = localStorage.getItem('reg_pin') || ''; localStorage.removeItem('vote_api'); } catch(e) {}
 
-  var houses = [], byHouse = {}, sel = null, type = 'เจ้าของ', busy = false, confirmCancel = false, audio = null;
+  var houses = [], byHouse = {}, recent = [], ver = '', sel = null, type = 'เจ้าของ', busy = false, confirmCancel = false, audio = null;
 
   function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function fmt(n, d){ return Number(n).toLocaleString('th-TH', {minimumFractionDigits: d || 0, maximumFractionDigits: d || 0}); }
@@ -160,7 +170,7 @@
       houses = r.list.map(function(x){ return {h:x[0], soi:x[1], ratio:x[2], name:x[3], type:x[4], time:x[5], num:parseInt(x[0].split('/')[1], 10)}; });
       byHouse = {}; houses.forEach(function(x){ byHouse[x.h] = x; });
       if (sel) sel = byHouse[sel.h] || null;
-      showSum(r.sum); showRecent(r.recent); render(); if (!busy && !confirmCancel) detail();
+      recent = r.recent || []; showSum(r.sum); showRecent(recent); render(); if (!busy && !confirmCancel && (sel || !silent)) detail();
       return r;
     }).catch(function(e){ if (!silent) throw e; });
   }
@@ -221,27 +231,39 @@
     return '<div class="cb' + (on ? ' on' : '') + '" data-t="' + t + '"><div class="box">' + (on ? '✓' : '') + '</div><div>' + label +
       (t === 'เจ้าของ' && on ? ' <span style="font-size:13px;color:#12a150;font-weight:400">(ค่าเริ่มต้น)</span>' : '') + '<small>' + sub + '</small></div></div>';
   }
+  function loading(on, text){   // v3.0: หน้าจอ LOADING ทับ กันกดซ้ำ
+    $('ld').className = 'ldov' + (on ? ' on' : '');
+    if (on) $('ldMsg').innerHTML = '⏳ ' + esc(text) + '<small>กรุณารอสักครู่ ห้ามกดซ้ำ</small>';
+  }
   function note(cls, t){ return '<div class="msg ' + cls + '">' + esc(t) + '</div>'; }
   function doReg(){
     if (!sel || busy) return; busy = true; detail();
     var h = sel.h, t = type;
+    loading(true, 'กำลังบันทึกการลงทะเบียน ' + h + '…');
     api({action:'register', house:h, type:t}).then(function(r){
-      busy = false;
+      busy = false; loading(false);
       if (!r.ok) { beep(false); load(true).then(function(){ detail(note('err', '⛔ ' + r.error)); }); return; }
       beep(true); showSum(r.sum);
+      // v3.0: อัปเดตเฉพาะบ้านนี้ในเครื่อง ไม่ต้องโหลดรายชื่อทั้ง 451 หลังใหม่
+      if (byHouse[h]) { byHouse[h].type = r.type || t; byHouse[h].time = r.time || ''; }
+      recent.unshift([h, r.type || t, r.time || '']); recent = recent.slice(0, 5); showRecent(recent);
       var done = '✓ ลงทะเบียนสำเร็จ: ' + h + ' (' + t + ')';
       sel = null; $('q').value = ''; render(); detail(note('ok', done)); $('q').focus();
-      load(true).then(function(){ if (!sel) detail(note('ok', done)); });
-    }).catch(function(e){ busy = false; beep(false); detail(note('err', 'ส่งข้อมูลไม่สำเร็จ ลองใหม่ (' + e.message + ')')); });
+    }).catch(function(e){ busy = false; loading(false); beep(false); detail(note('err', 'ส่งข้อมูลไม่สำเร็จ ลองใหม่ (' + e.message + ')')); });
   }
   function doCancel(){
-    if (!sel) return;
+    if (!sel || busy) return;
     if (!confirmCancel) { confirmCancel = true; detail(); setTimeout(function(){ if (confirmCancel) { confirmCancel = false; detail(); } }, 5000); return; }
-    confirmCancel = false; var h = sel.h;
+    confirmCancel = false; busy = true; var h = sel.h;
+    loading(true, 'กำลังยกเลิกการลงทะเบียน ' + h + '…');
     api({action:'unregister', house:h}).then(function(r){
-      if (!r.ok) { detail(note('err', r.error)); return; }
-      showSum(r.sum); load(true).then(function(){ detail(note('ok', 'ยกเลิกการลงทะเบียนบ้าน ' + h + ' แล้ว')); });
-    }).catch(function(e){ detail(note('err', 'ยกเลิกไม่สำเร็จ (' + e.message + ')')); });
+      busy = false; loading(false);
+      if (!r.ok) { beep(false); detail(note('err', r.error)); return; }
+      showSum(r.sum);
+      if (byHouse[h]) { byHouse[h].type = ''; byHouse[h].time = ''; }
+      recent = recent.filter(function(x){ return x[0] !== h; }); showRecent(recent);
+      render(); detail(note('ok', 'ยกเลิกการลงทะเบียนบ้าน ' + h + ' แล้ว'));
+    }).catch(function(e){ busy = false; loading(false); beep(false); detail(note('err', 'ยกเลิกไม่สำเร็จ ลองใหม่ (' + e.message + ')')); });
   }
 
   // ---------- เข้าสู่ระบบ ----------
@@ -259,7 +281,16 @@
     }).catch(function(e){ $('sErr').textContent = e.message; });
   };
   if (PIN) load(false).then(function(){ $('q').focus(); }).catch(function(e){ PIN = ''; try { localStorage.removeItem('reg_pin'); } catch(x) {} openSetup(e.message); }); else openSetup();
-  setInterval(function(){ if ($('setup').style.display !== 'flex') load(true); }, REFRESH_SEC * 1000);   // ซิงก์กับจุดลงทะเบียนอื่น
+  // v3.0: ถามเลขเวอร์ชันข้อมูลทุก 3 วินาที (เบามาก) ถ้ามีจุดลงทะเบียนอื่นบันทึก/ยกเลิก จึงโหลดรายชื่อใหม่
+  function poll(){
+    if (!PIN || busy || $('setup').style.display === 'flex') return setTimeout(poll, POLL_SEC * 1000);
+    api({action:'ver'}).then(function(r){
+      var v = r && r.ok && r.v ? r.v.reg : '';
+      if (v && ver && v !== ver && !busy) return load(true).then(function(){ ver = v; });
+      if (v) ver = v;
+    }).catch(function(){}).then(function(){ setTimeout(poll, POLL_SEC * 1000); });
+  }
+  setTimeout(poll, POLL_SEC * 1000);
 })();
 </script>
 </body>

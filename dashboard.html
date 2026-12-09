@@ -34,6 +34,12 @@
   .foot{height:60px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;color:#3d4f60}
   .foot.err{color:#b71c1c}
   .ver{height:60px;display:flex;align-items:flex-end;justify-content:center;font-size:34px;color:#6b7c8c}
+  /* v3.0 LOADING แถบเล็ก */
+  .ldmini{display:inline-flex;align-items:center;gap:14px;vertical-align:middle}
+  .ldmini b{font:900 30px system-ui,sans-serif;letter-spacing:4px;color:#13222f}
+  .ldbar{display:flex;width:220px;height:36px;border:4px solid #13222f;border-radius:8px;padding:4px;gap:4px;box-sizing:border-box}
+  .ldbar i{flex:1;border-radius:2px;background:transparent;animation:ldfill 1.8s infinite}
+  @keyframes ldfill{0%,4%{background:transparent}9%,82%{background:#f47b20}92%,100%{background:transparent}}
 </style>
 </head>
 <body>
@@ -60,14 +66,14 @@
       <div id="st" class="st no"><div class="t">⏳ กำลังโหลด…</div><div class="d"></div></div>
     </div>
   </div>
-  <div id="foot" class="foot">🔄 อัปเดตอัตโนมัติทุก 30 วินาที · กำลังโหลด…</div>
-  <div class="ver" id="ver">Developed by Apichart Wanatampitak (Committee Member) · Version 2.9</div>
+  <div id="foot" class="foot">กำลังโหลด…</div>
+  <div class="ver" id="ver">Developed by Apichart Wanatampitak (Committee Member) · Version 3.0</div>
 </div>
 <script>
 (function(){
-  var PAGE_VERSION = '2.9', REFRESH_SEC = 30;
+  var PAGE_VERSION = '3.0', POLL_SEC = 3;
   var API_URL = 'https://script.google.com/macros/s/AKfycbyOMOoKcIShA6vWW-D0Rx39eI4GwHJY7XfOaRgxWO4jAay0qwX7NMEQF-VD-G-CutVp/exec';
-  try { var qp = new URLSearchParams(location.search).get('api'); if (qp) API_URL = qp; else API_URL = localStorage.getItem('vote_api') || API_URL; } catch(e) {}
+  try { var qp = new URLSearchParams(location.search).get('api'); if (qp) API_URL = qp; else API_URL = API_URL; } catch(e) {}
   var $ = function(id){ return document.getElementById(id); };
 
   function fit(){ var s = Math.min(innerWidth / 1920, innerHeight / 1080); var st = $('stage'); st.style.transform = 'scale(' + s + ')';
@@ -92,20 +98,31 @@
     var st = $('st');
     if (s.met) { st.className = 'st yes'; st.innerHTML = '<div class="t">✔ เปิดประชุมได้</div><div class="d">เกิน 1 ใน 5 แล้ว</div>'; }
     else { st.className = 'st no'; st.innerHTML = '<div class="t">⏳ ยังไม่ครบองค์ประชุม (' + (s.quorumLabel || '1 ใน 5') + ')</div><div class="d">ขาดอีก ' + Number(s.shortRatio).toLocaleString('th-TH',{minimumFractionDigits:2}) + '</div>'; }
-    $('foot').className = 'foot';
-    $('foot').textContent = '🔄 อัปเดตอัตโนมัติทุก ' + REFRESH_SEC + ' วินาที · อัปเดตล่าสุด ' + s.at + ' น.';
     if (s.needRatio) $('need').textContent = 'ต้องเกิน ' + Number(s.needRatio).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
   }
-  var last = '';
+  // v3.0: ไม่ดึงข้อมูลทุก 30 วิแล้ว — ถามแค่ "เลขเวอร์ชันข้อมูล" ทุก 3 วิ (เบามาก) ถ้ามีคนลงทะเบียน/ยกเลิก เลขจะเปลี่ยน จึงดึงตัวเลขใหม่มาแสดงทันที
+  var last = '', ver = '', fails = 0;
+  function post(body){ return fetch(API_URL, {method:'POST', body: JSON.stringify(body), redirect:'follow'}).then(function(r){ return r.json(); }); }
+  function idle(){ $('foot').className = 'foot'; $('foot').textContent = '🟢 อัปเดตเองทันทีเมื่อมีการลงทะเบียน · ข้อมูล ณ ' + (last || '-') + ' น.'; }
+  function bad(){ $('foot').className = 'foot err'; $('foot').textContent = '⚠ ดึงข้อมูลไม่สำเร็จ จะลองใหม่… (ตัวเลขบนจอเป็นของ ' + (last || '-') + ' น.)'; }
+  function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
   function load(){
-    fetch(API_URL, {method:'POST', body: JSON.stringify({action:'summary'}), redirect:'follow'})
-      .then(function(r){ return r.json(); })
-      .then(function(s){ if (!s || !s.ok) throw new Error(s && s.error || 'ข้อมูลไม่ถูกต้อง'); last = s.at; show(s); })
-      .catch(function(){ $('foot').className = 'foot err';
-        $('foot').textContent = '⚠ กำลังเชื่อมต่อใหม่… (ตัวเลขล่าสุดเมื่อ ' + (last || '-') + ' น.)'; })
-      .then(function(){ setTimeout(load, REFRESH_SEC * 1000); });
+    $('foot').className = 'foot';
+    $('foot').innerHTML = '<span class="ldmini"><b>LOADING</b><span class="ldbar"><i style="animation-delay:0.00s"></i><i style="animation-delay:0.12s"></i><i style="animation-delay:0.24s"></i><i style="animation-delay:0.36s"></i><i style="animation-delay:0.48s"></i><i style="animation-delay:0.60s"></i><i style="animation-delay:0.72s"></i><i style="animation-delay:0.84s"></i><i style="animation-delay:0.96s"></i><i style="animation-delay:1.08s"></i></span><span>กำลังดึงข้อมูล…</span></span>';
+    return Promise.all([post({action:'summary'}), wait(700)])   // แถบ LOADING ค้างอย่างน้อย 0.7 วิ จะได้เห็น
+      .then(function(a){ var s = a[0]; if (!s || !s.ok) throw new Error(s && s.error || 'ข้อมูลไม่ถูกต้อง'); last = s.at; show(s); idle(); return true; })
+      .catch(function(){ bad(); return false; });
   }
-  load();
+  function poll(){
+    post({action:'ver'}).then(function(r){
+      if (!r || !r.ok || !r.v) throw new Error('ver');
+      fails = 0;
+      if (r.v.reg !== ver || !last) return load().then(function(ok){ if (ok) ver = r.v.reg; });
+      if ($('foot').className.indexOf('err') >= 0) idle();
+    }).catch(function(){ if (++fails >= 2) bad(); })
+      .then(function(){ setTimeout(poll, POLL_SEC * 1000); });
+  }
+  poll();
 
   // ไม่ให้จอดับ/พักหน้าจอ ระหว่างเปิดค้างไว้ (Chrome)
   var lockObj = null;
