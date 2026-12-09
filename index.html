@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>สแกนบัตรลงคะแนน</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Sarabun","Noto Sans Thai",sans-serif;background:#0f1a24;color:#fff;-webkit-user-select:none;user-select:none}
+  .scr{display:none;min-height:100vh;padding:16px}
+  .scr.on{display:block}
+  h1{font-size:22px;margin:8px 0 16px}
+  label{display:block;font-size:16px;margin:14px 0 6px;color:#b9c7d3}
+  input{font-size:28px;padding:10px 12px;width:100%;border-radius:10px;border:2px solid #2d4a63;background:#0b131b;color:#fff;letter-spacing:6px;text-align:center}
+  .teams{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+  .tbtn{font-size:30px;font-weight:700;padding:28px 0;border-radius:14px;border:3px solid transparent;color:#fff}
+  .tbtn.a{background:#0b6e4f}.tbtn.b{background:#b45f06}
+  .tbtn.sel{border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.25)}
+  .go{margin-top:22px;width:100%;font-size:24px;font-weight:700;padding:18px;border-radius:14px;border:0;background:#2f80ed;color:#fff}
+  .go:disabled{opacity:.4}
+  .msg{margin-top:12px;color:#ffb4b4;font-size:16px;min-height:22px}
+  #scan{padding:0}
+  .top{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#13222f}
+  .badge{font-weight:800;font-size:18px;padding:4px 12px;border-radius:8px}
+  .badge.a{background:#0b6e4f}.badge.b{background:#b45f06}
+  #next{flex:1;font-size:16px;text-align:right}
+  #next b{font-size:22px;color:#ffe08a}
+  .cam{position:relative;width:100%;height:46vh;background:#000;overflow:hidden}
+  video{width:100%;height:100%;object-fit:cover}
+  .aim{position:absolute;left:50%;top:50%;width:34vw;height:34vw;max-width:46vh;max-height:46vh;transform:translate(-50%,-50%);
+       border:4px solid rgba(255,255,255,.95);border-radius:12px;box-shadow:0 0 0 2000px rgba(0,0,0,.45)}
+  .aim.hit{border-color:#27ae60}
+  .hint{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:14px;color:#ddd}
+  #res{margin:10px;border-radius:16px;padding:14px 12px;text-align:center;background:#1b2c3b;min-height:150px}
+  #res.ok{background:#0f6b3b}#res.warn{background:#9a6a00}#res.err{background:#a12626}
+  #rHouse{font-size:30px;font-weight:800}
+  #rMain{font-size:40px;font-weight:900;line-height:1.15;margin:4px 0}
+  #rSub{font-size:18px;line-height:1.35}
+  .bar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:0 10px 14px}
+  .bar button{font-size:16px;padding:14px 4px;border-radius:12px;border:0;background:#2d4a63;color:#fff;font-weight:600}
+  .bar button.red{background:#7d2b2b}
+  #file{display:none}
+</style>
+</head>
+<body>
+<div id="setup" class="scr on">
+  <h1>สแกนบัตรลงคะแนน</h1>
+  <label>1) เลือกทีม</label>
+  <div class="teams">
+    <button class="tbtn a" data-t="A">ทีม A</button>
+    <button class="tbtn b" data-t="B">ทีม B</button>
+  </div>
+  <div id="apiBox"><label>ลิงก์ Web App ของระบบ (ใส่ครั้งเดียว)</label>
+  <input id="api" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:14px;letter-spacing:0;text-align:left"></div>
+  <label>2) ใส่ PIN (4 หลัก)</label>
+  <input id="pin" type="tel" inputmode="numeric" maxlength="4" autocomplete="off">
+  <button id="start" class="go" disabled>เริ่มสแกน</button>
+  <div id="smsg" class="msg"></div>
+</div>
+
+<div id="scan" class="scr">
+  <div class="top"><span id="tb" class="badge a">ทีม A</span><span id="next">กำลังโหลด…</span></div>
+  <div class="cam"><video id="v" playsinline muted autoplay></video><div id="aim" class="aim"></div>
+    <div class="hint">เล็ง QR ของช่องที่ติ๊กให้อยู่ในกรอบ</div></div>
+  <div id="res"><div id="rHouse">พร้อมสแกน</div><div id="rMain"></div><div id="rSub"></div></div>
+  <div class="bar">
+    <button id="undo" class="red" disabled>ยกเลิกใบล่าสุด</button>
+    <button id="photo">ถ่ายรูปแทน</button>
+    <button id="back">เปลี่ยนทีม</button>
+  </div>
+  <input id="file" type="file" accept="image/*" capture="environment">
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+<script>
+(function(){
+  // ===== ตั้งค่า: วางลิงก์ Web App (ลงท้ายด้วย /exec) ระหว่างเครื่องหมาย '' ด้านล่าง =====
+  var API_URL = '';
+  // =========================================================================
+  var $ = function(id){ return document.getElementById(id); };
+  try { var qp = new URLSearchParams(location.search).get('api'); if (qp) API_URL = qp; } catch(e) {}
+  if (!API_URL) { try { API_URL = localStorage.getItem('vote_api') || ''; } catch(e) {} }
+  if (API_URL) $('apiBox').style.display = 'none'; else $('api').oninput = function(){ refreshSetup(); };
+  // เรียก Apps Script (POST แบบ text/plain เพื่อเลี่ยง CORS preflight)
+  function api(body, ok, fail){
+    fetch(API_URL, {method:'POST', body: JSON.stringify(body), redirect:'follow'})
+      .then(function(r){ return r.json(); })
+      .then(function(r){ if (r && r.ok === false && body.action !== 'scan' && body.action !== 'undo') fail(new Error(r.error)); else ok(r); })
+      .catch(function(e){ fail(new Error('เชื่อมต่อระบบไม่ได้: ' + (e.message || e))); });
+  }
+  var team = '', pin = '', stream = null, running = false, busy = false;
+  var lastRead = '', readCount = 0, lockedCode = '', lockedUntilGone = 0, lastSaved = null;
+  var detector = null, canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', {willReadFrequently: true});
+  var audio = null;
+
+  try { pin = localStorage.getItem('vote_pin') || ''; team = localStorage.getItem('vote_team') || ''; } catch(e) {}
+  $('pin').value = pin;
+  function refreshSetup(){
+    document.querySelectorAll('.tbtn').forEach(function(b){ b.classList.toggle('sel', b.dataset.t === team); });
+    var apiOk = API_URL || /^https:\/\/script\.google\.com\/.+\/exec/.test(($('api') && $('api').value || '').trim());
+    $('start').disabled = !(team && apiOk && /^\d{4}$/.test($('pin').value));
+  }
+  document.querySelectorAll('.tbtn').forEach(function(b){ b.onclick = function(){ team = b.dataset.t; refreshSetup(); }; });
+  $('pin').oninput = refreshSetup; refreshSetup();
+
+  function beep(ok){
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      var tones = ok ? [[1046,0,.12],[1318,.13,.16]] : [[220,0,.35],[180,.4,.35]];
+      tones.forEach(function(t){
+        var o = audio.createOscillator(), g = audio.createGain();
+        o.type = ok ? 'sine' : 'square'; o.frequency.value = t[0];
+        g.gain.setValueAtTime(.35, audio.currentTime + t[1]); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + t[1] + t[2]);
+        o.connect(g); g.connect(audio.destination); o.start(audio.currentTime + t[1]); o.stop(audio.currentTime + t[1] + t[2] + .02);
+      });
+    } catch(e) {}
+    try { navigator.vibrate && navigator.vibrate(ok ? 120 : [300,120,300]); } catch(e) {}
+  }
+  function show(cls, house, main, sub){ $('res').className = cls; $('rHouse').textContent = house; $('rMain').textContent = main; $('rSub').textContent = sub; }
+
+  $('start').onclick = function(){
+    pin = $('pin').value; $('start').disabled = true; $('smsg').textContent = 'กำลังตรวจ PIN…';
+    try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch(e) {}
+    if (!API_URL) API_URL = $('api').value.trim();
+    api({action:'pending', team:team, pin:pin}, function(){
+      try { localStorage.setItem('vote_pin', pin); localStorage.setItem('vote_team', team); localStorage.setItem('vote_api', API_URL); } catch(e) {}
+      $('smsg').textContent = '';
+      $('tb').textContent = 'ทีม ' + team; $('tb').className = 'badge ' + team.toLowerCase();
+      $('setup').classList.remove('on'); $('scan').classList.add('on');
+      startCam(); poll();
+    }, function(e){ $('smsg').textContent = e.message; refreshSetup(); });
+  };
+  $('back').onclick = function(){ stopCam(); $('scan').classList.remove('on'); $('setup').classList.add('on'); refreshSetup(); };
+
+  function startCam(){
+    if ('BarcodeDetector' in window) { try { detector = new BarcodeDetector({formats:['qr_code']}); } catch(e) { detector = null; } }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { camFail('เบราว์เซอร์นี้เปิดกล้องสดไม่ได้'); return; }
+    navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}, width:{ideal:1280}, height:{ideal:720}}, audio:false})
+      .then(function(s){ stream = s; $('v').srcObject = s; $('v').play(); running = true; requestAnimationFrame(loop); })
+      .catch(function(e){ camFail('เปิดกล้องไม่ได้ (' + e.name + ')'); });
+  }
+  function stopCam(){ running = false; if (stream) stream.getTracks().forEach(function(t){ t.stop(); }); stream = null; }
+  function camFail(m){ show('warn', m, 'ใช้ปุ่ม "ถ่ายรูปแทน"', 'กดปุ่มแล้วถ่ายรูปให้ QR ที่ติ๊กอยู่กลางภาพ'); }
+
+  // ตัดเฉพาะกรอบเล็งกลางภาพ เพื่อไม่ให้อ่าน QR ข้างเคียงบนบัตร
+  function cropFromVideo(){
+    var v = $('v'), vw = v.videoWidth, vh = v.videoHeight; if (!vw) return null;
+    var box = $('aim').getBoundingClientRect(), cam = v.getBoundingClientRect();
+    var scale = Math.max(cam.width / vw, cam.height / vh);           // object-fit: cover
+    var ox = (vw * scale - cam.width) / 2, oy = (vh * scale - cam.height) / 2;
+    var sx = (box.left - cam.left + ox) / scale, sy = (box.top - cam.top + oy) / scale, sw = box.width / scale;
+    var out = Math.min(480, Math.round(sw));
+    canvas.width = canvas.height = out;
+    ctx.drawImage(v, sx, sy, sw, sw, 0, 0, out, out);
+    return canvas;
+  }
+  function decodeCanvas(c){
+    var img = ctx.getImageData(0, 0, c.width, c.height);
+    var r = jsQR(img.data, img.width, img.height, {inversionAttempts: 'dontInvert'});
+    return r ? r.data : '';
+  }
+  function loop(){
+    if (!running) return;
+    var c = cropFromVideo();
+    var done = function(txt){ onRead(txt || ''); setTimeout(function(){ requestAnimationFrame(loop); }, 90); };
+    if (!c || busy) { done(''); return; }
+    if (detector) detector.detect(c).then(function(r){ done(r && r[0] ? r[0].rawValue : ''); }).catch(function(){ detector = null; done(decodeCanvas(c)); });
+    else done(decodeCanvas(c));
+  }
+  function onRead(txt){
+    txt = (txt || '').trim();
+    $('aim').classList.toggle('hit', !!txt);
+    var now = Date.now();
+    if (lockedCode) {                     // รอให้บัตรที่สแกนแล้วออกจากกรอบก่อน
+      if (txt === lockedCode) { lockedUntilGone = now; return; }
+      if (now - lockedUntilGone < 900 && !txt) return;
+      lockedCode = '';
+    }
+    if (!txt) { readCount = 0; lastRead = ''; return; }
+    if (txt === lastRead) readCount++; else { lastRead = txt; readCount = 1; }
+    if (readCount >= 2 && !busy) { readCount = 0; submit(txt); }   // อ่านได้ค่าเดิม 2 ครั้งติดกันจึงบันทึก
+  }
+  function submit(code){
+    busy = true; lockedCode = code; lockedUntilGone = Date.now();
+    show('', 'กำลังบันทึก…', code, '');
+    api({action:'scan', team:team, code:code, pin:pin}, function(r){
+      busy = false;
+      if (!r.ok) { beep(false); show('err', 'ไม่บันทึก', 'ตรวจสอบ', r.error); return; }
+      lastSaved = r; $('undo').disabled = false;
+      var warn = !r.known || /ซ้ำ|ผิด/.test(r.status);
+      beep(true);
+      show(warn ? 'warn' : 'ok', 'บ้าน ' + r.house + '  (แถว ' + r.no + ')', r.agenda + '  ' + shortChoice(r.choice),
+           r.choice + (warn ? '\n⚠ ' + (r.known ? r.status : 'ไม่พบบ้านเลขที่ในทะเบียน') : '') + (r.append ? '\n(ข้อ 2 ของบัตร 6.5 ใช้บ้านเลขที่เดิม)' : ''));
+      $('rSub').style.whiteSpace = 'pre-line';
+      poll();
+    }, function(e){ busy = false; lockedCode = ''; beep(false); show('err', 'ส่งข้อมูลไม่สำเร็จ', 'ลองใหม่', e.message); });
+  }
+  function shortChoice(c){
+    if (/^ตัวเลือกที่\s*(\d)/.test(c)) return 'ตัวเลือก ' + c.match(/^ตัวเลือกที่\s*(\d)/)[1];
+    return c.replace('ในหลักการ', '');
+  }
+  $('undo').onclick = function(){
+    if (!lastSaved) return;
+    var s = lastSaved; $('undo').disabled = true;
+    api({action:'undo', team:team, row:s.row, code:s.code, append:s.append, pin:pin}, function(r){
+      if (r.ok) { lastSaved = null; show('warn', 'ยกเลิกแล้ว', 'บ้าน ' + s.house, 'ลบผล ' + s.agenda + ' ' + shortChoice(s.choice) + ' แล้ว สแกนใบนี้ใหม่ได้'); }
+      else { $('undo').disabled = false; show('err', 'ยกเลิกไม่ได้', '', r.error); }
+      poll();
+    }, function(e){ $('undo').disabled = false; show('err', 'ยกเลิกไม่สำเร็จ', '', e.message); });
+  };
+
+  // โหมดสำรอง: ถ่ายรูป
+  $('photo').onclick = function(){ $('file').value = ''; $('file').click(); };
+  $('file').onchange = function(){
+    var f = this.files && this.files[0]; if (!f) return;
+    var img = new Image();
+    img.onload = function(){
+      var s = Math.min(img.width, img.height) * 0.5, out = Math.min(900, Math.round(s));
+      canvas.width = canvas.height = out;
+      ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, out, out);
+      var t = decodeCanvas(canvas);
+      if (!t) { beep(false); show('err', 'อ่าน QR ไม่ได้', 'ถ่ายใหม่', 'ให้ QR ที่ติ๊กอยู่กลางภาพ ไม่เบลอ'); return; }
+      lockedCode = ''; submit(t);
+    };
+    img.src = URL.createObjectURL(f);
+  };
+
+  var pollTimer = null;
+  function poll(){
+    clearTimeout(pollTimer);
+    if (!$('scan').classList.contains('on')) return;
+    api({action:'pending', team:team, pin:pin}, function(res){
+      var p = res.data || {};
+      var n = $('next'); n.textContent = ''; if (p.waiting) { n.appendChild(document.createTextNode('รอสแกน: ')); var b = document.createElement('b'); b.textContent = p.house; n.appendChild(b); } else n.textContent = 'รอคนพิมพ์บ้านเลขที่…';
+      pollTimer = setTimeout(poll, 2500);
+    }, function(){ pollTimer = setTimeout(poll, 5000); });
+  }
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) stopCam(); else if ($('scan').classList.contains('on') && !stream) startCam(); });
+})();
+</script>
+</body>
+</html>
