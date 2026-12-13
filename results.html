@@ -5,12 +5,12 @@
 <title>ผลการลงมติ</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@600;800&display=swap" rel="stylesheet">
+<link href="fonts/sarabun.css" rel="stylesheet"><!-- v3.3: ฟอนต์อยู่ในเว็บเอง (โหลดเร็ว + ใช้ฝังในไฟล์ Export) -->
 <style>
   /* หน้าแสดงผลโหวต: รายวาระออกแบบที่ 1920x1080, หน้าสรุปมติออกแบบที่ A4 แนวตั้ง 1240x1754 แล้วย่อให้พอดีจอ */
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;background:#f4f6f9;overflow:hidden}
+  html.mob{overflow:auto;height:auto}
   body.idle{cursor:none}
   .stage{position:absolute;left:0;top:0;transform-origin:0 0;font-family:"Sarabun",system-ui,sans-serif;color:#13222f;background:#f4f6f9;display:none;flex-direction:column;overflow:hidden}
   .stage.on{display:flex}
@@ -110,7 +110,7 @@
 
   /* ---------- v3.1 มือถือ: หน้าสรุปมติแบบปรับตามจอ (แนวตั้ง = ตัดบรรทัด + แถบแนะนำหมุนจอ, แนวนอน = ตารางเต็มความกว้าง) ---------- */
   #m{display:none;font-family:"Sarabun",system-ui,sans-serif;color:#13222f}
-  body.mob{overflow:auto;height:auto}
+  body.mob{overflow:visible;height:auto}
   body.mob #slide,body.mob #sum,body.mob #nav{display:none!important}
   body.mob #m{display:block}
   body.mob #ldp{bottom:14px;right:10px;padding:5px 9px;border-width:2px}body.mob #ldp .ldbar{width:80px;height:18px;border-width:2px;padding:2px}body.mob #ldp b{font-size:13px}body.mob #ldp span:last-child{display:none}
@@ -146,6 +146,51 @@
     #m .mw td{white-space:nowrap}#m td.r{width:auto}
     #m .cards{display:grid;grid-template-columns:1fr 1fr;padding:0 max(4px,env(safe-area-inset-left))}
   }
+  /* v3.3: แถบ tab ด้านบน แสดงตลอด (Notebook) */
+  :root{--nh:54px}
+  #nav{top:0;bottom:auto;height:var(--nh);box-sizing:border-box;flex-wrap:nowrap;justify-content:flex-start;align-items:stretch;gap:4px;padding:0 10px;background:#13222f;border-bottom:4px solid #f47b20;overflow-x:auto}
+  body.idle #nav{opacity:1;pointer-events:auto}
+  #nav button{border-radius:10px 10px 0 0;margin-top:8px;padding:0 11px;font-size:16px;background:#2a3f52;color:#cfd8e1;white-space:nowrap;flex:none}
+  #nav button.cur{background:#f47b20;color:#fff}
+  #nav button.rd{box-shadow:none}#nav button.rd::after{content:" ✔";color:#4cd17f}#nav button.cur.rd::after{color:#fff}
+  #nav .sp{flex:1}
+  #nav button.tl{border-radius:10px;margin:8px 0;background:#e3e8ee;color:#13222f}
+  #nav button.ex{background:#f47b20;color:#fff}
+  #nav .msg{font-size:12px;color:#cfd8e1;margin:0 6px;white-space:nowrap}
+  #sum{top:var(--nh)!important;height:calc(100vh - var(--nh))}
+  /* mobile tabs */
+  #m .mtabs{position:sticky;top:46px;z-index:3;display:flex;gap:6px;overflow-x:auto;background:#13222f;padding:6px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  #m .mtabs::-webkit-scrollbar{display:none}
+  #m .mtabs button{flex:none;min-width:48px;min-height:44px;border:0;border-radius:10px;padding:0 14px;font:inherit;font-size:16px;font-weight:800;background:#2a3f52;color:#dfe6ed}
+  #m .mtabs button.cur{background:#f47b20;color:#fff}
+  #m .mtabs button.rd::after{content:" ✔";color:#4cd17f}#m .mtabs button.cur.rd::after{color:#fff}
+  #m .mtop{height:46px;box-sizing:border-box;border-bottom:0}
+  #m .sw{text-align:center;color:#8a98a6;font-size:12.5px;font-weight:700;margin:6px 0 0}
+  #m .pager{display:flex;gap:8px;margin:10px 8px}#m .pager button{flex:1;min-height:46px;border:0;border-radius:10px;font:inherit;font-size:15px;font-weight:800;background:#e3e8ee;color:#13222f}
+  #m .pager button.nx{background:#13222f;color:#fff}
+  #m .card .ch{font-size:17px}#m .card table{font-size:15px}
+  #m .mex{display:block;width:calc(100% - 16px);margin:4px 8px 0;min-height:46px;border:0;border-radius:10px;font:inherit;font-size:15px;font-weight:800;background:#f47b20;color:#fff}
+  /* v3.3: Export Vote Results */
+  #exm{position:fixed;top:60px;right:12px;width:470px;max-width:calc(100vw - 24px);background:#fff;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.35);font-family:"Sarabun",system-ui,sans-serif;overflow:hidden;z-index:40;border-top:5px solid #f47b20;display:none}
+  #exm.on{display:block}
+  body.mob #exm{top:auto;bottom:12px;left:12px;right:12px;width:auto;max-width:none}
+  #exm h4{margin:0;padding:14px 18px 6px;font-size:18px;color:#13222f;display:flex;justify-content:space-between}
+  #exm h4 button{border:0;background:none;font-size:22px;color:#8a98a6;cursor:pointer;padding:0 4px}
+  #exm .it{display:flex;gap:14px;align-items:center;padding:14px 18px;border-top:1px solid #e3e8ee;cursor:pointer;min-height:44px}
+  #exm .it:hover{background:#fff4ea}
+  #exm .ic{font-size:34px;pointer-events:none}#exm .it div{pointer-events:none}#exm b{font-size:20px;color:#13222f;display:block}#exm small{font-size:15px;color:#5b6b7a}
+  #exm .ft{padding:10px 18px;font-size:13.5px;color:#6b7c8c;background:#f6f8fa}
+  #exo{position:fixed;inset:0;background:rgba(19,34,47,.55);display:flex;align-items:center;justify-content:center;z-index:50;font-family:"Sarabun",system-ui,sans-serif}
+  #exo .cd{background:#fff;border:4px solid #13222f;border-radius:16px;padding:30px 40px;width:640px;max-width:calc(100vw - 24px);text-align:center}
+  #exo .t{font-size:40px;font-weight:800;letter-spacing:6px;color:#13222f}
+  #exo .bar{display:flex;gap:6px;margin:16px 0 12px}#exo .bar i{flex:1;height:24px;border:3px solid #13222f;border-radius:4px}#exo .bar i.on{background:#f47b20}
+  #exo .s{font-size:24px;font-weight:800;color:#13222f}#exo .d{font-size:17px;color:#5b6b7a;margin-top:6px}
+  #exo .ok{font-size:64px;color:#12a150;line-height:1}#exo .er{font-size:56px;line-height:1}
+  #exo .fn{font-family:monospace;font-size:17px;background:#f1f4f7;padding:8px 12px;border-radius:8px;display:inline-block;margin-top:10px;word-break:break-all}
+  /* หน้าที่ใช้ทำไฟล์ Export (เปิดซ่อนใน iframe 1920x1080): ไม่มีแถบ tab, นาฬิกา = วันที่ + เวลาของข้อมูล */
+  html.exp{--nh:0px}
+  html.exp #nav,html.exp #ldp,html.exp #m,html.exp #exm{display:none!important}
+  html.exp .clk{font-size:30px!important;white-space:nowrap}html.exp #sum .clk{font-size:3vh!important}
 </style>
 </head>
 <body>
@@ -153,18 +198,22 @@
 <div id="sum" class="stage">
   <div class="top"><img src="logo.png" alt=""><h1>สรุปมติที่ประชุม</h1><div class="clk"></div></div>
   <div class="wrap"><table><thead><tr><th class="a">วาระ</th><th>เรื่อง</th><th class="r">มติที่ประชุม</th></tr></thead><tbody id="rows"></tbody></table></div>
-  <div class="foot">Developed by Apichart Wanatampitak (Committee Member) · Version 3.2</div>
+  <div class="foot">Developed by Apichart Wanatampitak (Committee Member) · Version 3.3</div>
 </div>
 <div id="nav"></div>
 <div id="m"></div>
+<div id="exm" role="dialog" aria-label="Export Vote Results"><h4>⬇ Export Vote Results<button type="button" data-x="close" aria-label="ปิด">✕</button></h4><div class="it" data-x="pdf"><span class="ic">📄</span><div><b>Export to PDF</b><small>ไฟล์เดียว · หน้า 1 สรุปมติ แล้วตามด้วยผลแต่ละวาระ · A4 แนวนอน</small></div></div><div class="it" data-x="zip"><span class="ic">🖼</span><div><b>Export to Picture (.zip)</b><small>รูป PNG 1920×1080 ทีละหน้า เรียงเหมือน PDF รวมใน zip</small></div></div><div class="ft">ดึงผลล่าสุดก่อน Export ทุกครั้ง · วาระที่ยังไม่มีผลจะขึ้น “รอผล”</div></div>
 <div id="ldp"><b>LOADING</b><span class="ldbar"><i style="animation-delay:0.00s"></i><i style="animation-delay:0.12s"></i><i style="animation-delay:0.24s"></i><i style="animation-delay:0.36s"></i><i style="animation-delay:0.48s"></i><i style="animation-delay:0.60s"></i><i style="animation-delay:0.72s"></i><i style="animation-delay:0.84s"></i><i style="animation-delay:0.96s"></i><i style="animation-delay:1.08s"></i></span><span>กำลังดึงผลล่าสุด…</span></div>
 <script>
 (function(){
-  var PAGE_VERSION = '3.2';   // v3.2: หน้าสรุปมติเต็มจอ ไม่มีคะแนน · v3.1: วาระตามแท็บตั้งค่าวาระ + คะแนนทุกตัวเลือก + ไม่ส่งใบโหวต + วาระผู้สมัคร + หน้ามือถือ · v3.0: อัปเดตเองเมื่อข้อมูลเปลี่ยน (ถามเลขเวอร์ชันทุก 3 วิ) + กด R / ปุ่ม 🔄 / เปลี่ยนวาระ ก็ดึงได้ · ผลไม่เปลี่ยน = ไม่วาดใหม่ (ไม่กระพริบ)
+  var PAGE_VERSION = '3.3';   // v3.3: แถบ tab ด้านบน (สรุปมติ tab แรก) + ปุ่ม Export PDF / รูป (.zip) + มือถือ/iPad เลื่อนจอได้ ทีละวาระ ปัดเปลี่ยนวาระ · v3.2: หน้าสรุปมติเต็มจอ ไม่มีคะแนน · v3.1: วาระตามแท็บตั้งค่าวาระ + คะแนนทุกตัวเลือก + ไม่ส่งใบโหวต + วาระผู้สมัคร + หน้ามือถือ · v3.0: อัปเดตเองเมื่อข้อมูลเปลี่ยน (ถามเลขเวอร์ชันทุก 3 วิ) + กด R / ปุ่ม 🔄 / เปลี่ยนวาระ ก็ดึงได้ · ผลไม่เปลี่ยน = ไม่วาดใหม่ (ไม่กระพริบ)
   var API_URL = 'https://script.google.com/macros/s/AKfycbyOMOoKcIShA6vWW-D0Rx39eI4GwHJY7XfOaRgxWO4jAay0qwX7NMEQF-VD-G-CutVp/exec';
   try { var qp = new URLSearchParams(location.search).get('api'); if (qp) API_URL = qp; } catch(e) {}
   var $ = function(id){ return document.getElementById(id); };
   var CREDIT = 'Developed by Apichart Wanatampitak (Committee Member) · Version ' + PAGE_VERSION;
+  var EXP = /[?&]exp=1(&|$)/.test(location.search), STAMP = '';   // v3.3: โหมดทำไฟล์ Export
+  if (EXP) document.documentElement.classList.add('exp');
+  var NH = EXP ? 0 : 54;   // ความสูงแถบ tab ด้านบน
   var data = [], meta = {}, cur = location.hash ? decodeURIComponent(location.hash.slice(1)) : 'sum', at = '', err = false;
 
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -181,20 +230,20 @@
 
   // วาระที่ไม่มีบัตรและไม่มีมติกรอกเอง (เช่น 7.2 ถ้าไม่ได้ใช้) ไม่ต้องแสดง ยกเว้นวาระหลัก
   function visible(){ return data.filter(function(a){ return !a.optional || a.houses > 0 || a.manual; }); }
-  function keys(){ return visible().map(function(a){ return a.no; }).concat(['sum']); }
+  function keys(){ return ['sum'].concat(visible().map(function(a){ return a.no; })); }
 
   function fit(){ if (cur === 'sum' && data.length) fitSum(); else fitTo('slide'); }
   // v3.2: ตัวอักษรใหญ่ที่สุดที่ทุกวาระยังพอดีจอ (ไม่ต้องเลื่อน ไม่ตกขอบ)
   function fitSum(){
     var t = document.querySelector('#sum table'), w = document.querySelector('#sum .wrap'), n = t.rows.length || 1;
-    var fs = Math.min(innerHeight / n * 0.55, innerWidth / 40);
+    var fs = Math.min((innerHeight - NH) / n * 0.55, innerWidth / 40);
     do { t.style.setProperty('--fs', fs + 'px'); fs -= 0.5; } while ((t.scrollHeight > w.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1) && fs > 10);
   }
   function fitTo(id){
     var on = $(id), w = id === 'sum' ? 1240 : 1920, h = id === 'sum' ? 1754 : 1080;
-    var s = Math.min(innerWidth / w, innerHeight / h);
+    var H = innerHeight - NH, s = Math.min(innerWidth / w, H / h);
     on.style.transform = 'scale(' + s + ')';
-    on.style.left = ((innerWidth - w * s) / 2) + 'px'; on.style.top = ((innerHeight - h * s) / 2) + 'px';
+    on.style.left = ((innerWidth - w * s) / 2) + 'px'; on.style.top = (NH + (H - h * s) / 2) + 'px';
   }
 
   function slideHtml(a, idx, total){
@@ -250,15 +299,18 @@
 
   // ---------- v3.1 มือถือ ----------
   var MOB = false;
-  function isMob(){ try { return matchMedia('(hover: none) and (pointer: coarse)').matches || innerWidth < 900; } catch(e) { return innerWidth < 900; } }
+  function isMob(){ if (EXP) return false; try { return matchMedia('(hover: none) and (pointer: coarse)').matches || innerWidth < 900; } catch(e) { return innerWidth < 900; } }
   var hintOff = false; try { hintOff = sessionStorage.getItem('rot_hint') === '0'; } catch(e) {}
   function mobHtml(){
     var vis = visible(), h = '<div class="mtop"><img src="logo.png" alt=""><h1>สรุปมติที่ประชุม</h1><div class="clk">' + now() + '</div></div>';
     if (!hintOff) h += '<div class="hint">📱↻ หมุนโทรศัพท์เป็นแนวนอนเพื่อดูเต็มจอ<button type="button" id="hintX" aria-label="ปิด">✕</button></div>';
     if (!data.length) return h + '<div class="note" style="text-align:center;font-size:18px;margin-top:40px">' + (err ? '⚠ กำลังเชื่อมต่อใหม่…' : '⏳ กำลังโหลด…') + '</div><div class="mfoot">' + CREDIT + '</div>';
-    h += '<div class="mw"><table><thead><tr><th class="a">วาระ</th><th>เรื่อง</th><th class="r">มติที่ประชุม</th></tr></thead><tbody>' + sumRows() + '</tbody></table></div>';
-    h += '<h2>คะแนนรายวาระ</h2><div class="cards">';
-    vis.forEach(function(a){
+    var ks = keys(); if (ks.indexOf(cur) < 0) cur = 'sum';
+    h += '<div class="mtabs" id="mtabs">' + ks.map(function(k){ var a = vis.filter(function(x){ return x.no === k; })[0]; return '<button data-k="' + esc(k) + '" class="' + (k === cur ? 'cur ' : '') + (a && a.ready ? 'rd' : '') + '">' + (k === 'sum' ? 'สรุปมติ' : esc(k)) + '</button>'; }).join('') + '</div>';
+    h += '<div class="sw">⇆ ปัดซ้าย-ขวาเพื่อเปลี่ยนวาระ · เลื่อนขึ้นลงดูรายละเอียด</div>';
+    if (cur === 'sum') h += '<div class="mw"><table><thead><tr><th class="a">วาระ</th><th>เรื่อง</th><th class="r">มติที่ประชุม</th></tr></thead><tbody>' + sumRows() + '</tbody></table></div>';
+    h += '<div class="cards">';
+    vis.filter(function(a){ return a.no === cur; }).forEach(function(a){
       h += '<div class="card"><div class="ch"><span>วาระ ' + esc(a.no) + '</span> ' + esc(a.full) + '</div>';
       if (!a.ready) { h += '<div class="cr pd">⏳ ' + (a.review > 0 ? 'รอตรวจสอบบัตรอีก ' + a.review + ' รายการ' : 'รอผล') + '</div></div>'; return; }
       if (!a.houses) { h += '<div class="cr ' + (a.negative ? 'no' : 'ok') + '">มติ: ' + esc(a.resolution) + ' (กรอกเอง)</div></div>'; return; }
@@ -284,15 +336,20 @@
     h += '</div><div class="note">อัตราส่วนกรรมสิทธิ์ทั้งหมด <b>' + num(meta.allRatio) + '</b></div>';
     h += '<div class="note">อัตราส่วนกรรมสิทธิ์ผู้เข้าร่วมประชุม <b>' + num(meta.att) + '</b></div>';
     h += '<div class="note" style="font-weight:600;color:#6b7c8c">% ต่อผู้เข้าร่วมประชุม · ไม่ส่งใบโหวต = ผู้เข้าร่วมประชุม − บัตรที่ลงคะแนนในวาระนั้น · ข้อมูล ณ ' + esc(at || '-') + ' น.</div>';
+    var i = ks.indexOf(cur), pv = ks[i - 1], nx = ks[i + 1];
+    h += '<div class="pager">' + (pv ? '<button data-k="' + esc(pv) + '">‹ ' + (pv === 'sum' ? 'สรุปมติ' : 'วาระ ' + esc(pv)) + '</button>' : '<span style="flex:1"></span>') + (nx ? '<button class="nx" data-k="' + esc(nx) + '">วาระ ' + esc(nx) + ' ›</button>' : '<span style="flex:1"></span>') + '</div>';
+    h += '<button class="mex" data-k="export">⬇ Export Vote Results</button>';
     return h + '<div class="mfoot">' + CREDIT + '</div>';
   }
+  var lastCur = null;
   function renderMob(){
-    var y = window.scrollY; $('m').innerHTML = mobHtml(); window.scrollTo(0, y);
+    var y = cur === lastCur ? window.scrollY : 0; lastCur = cur; $('m').innerHTML = mobHtml(); window.scrollTo(0, y);
+    var t = $('mtabs'), c = t && t.querySelector('.cur'); if (c) t.scrollLeft = c.offsetLeft - (t.clientWidth - c.offsetWidth) / 2;
     var x = $('hintX'); if (x) x.onclick = function(){ hintOff = true; try { sessionStorage.setItem('rot_hint', '0'); } catch(e) {} var hh = document.querySelector('#m .hint'); if (hh) hh.remove(); };
   }
 
   function render(){
-    MOB = isMob(); document.body.classList.toggle('mob', MOB);
+    MOB = isMob(); document.body.classList.toggle('mob', MOB); document.documentElement.classList.toggle('mob', MOB);
     if (MOB) { renderMob(); return; }
     var ks = keys();
     if (!data.length) { $('slide').innerHTML = '<div class="top"><img src="logo.png" alt=""><h1>ผลการลงมติ</h1><div class="clk">' + now() + '</div></div><div class="wait"><div class="w1">' + (err ? '⚠ กำลังเชื่อมต่อใหม่…' : '⏳ กำลังโหลด…') + '</div></div><div class="foot">' + CREDIT + '</div>';
@@ -300,7 +357,7 @@
     if (ks.indexOf(cur) < 0) cur = 'sum';
     if (cur === 'sum') { $('rows').innerHTML = sumRows(); $('sum').classList.add('on'); $('slide').classList.remove('on'); }
     else {
-      var vis = visible(), i = ks.indexOf(cur);
+      var vis = visible(), i = ks.indexOf(cur) - 1;
       $('slide').innerHTML = slideHtml(vis[i], i + 1, vis.length);
       $('slide').classList.toggle('cs', !!(vis[i].ready && hasCands(vis[i])));
       $('slide').classList.add('on'); $('sum').classList.remove('on');
@@ -309,7 +366,7 @@
       var a = visible().filter(function(x){ return x.no === k; })[0];
       return '<button data-k="' + esc(k) + '" class="' + (k === cur ? 'cur ' : '') + (a && a.ready ? 'rd' : '') + '">' + (k === 'sum' ? 'สรุปมติ' : esc(k)) + '</button>';
     }).join('');
-    nav += '<button data-k="reload">🔄 ดึงผลล่าสุด (R)</button><span class="msg">' + (err ? '⚠ เชื่อมต่อไม่ได้ กด R ลองใหม่ · ' : (loading ? '⏳ กำลังดึงผล… · ' : '🟢 อัปเดตเองเมื่อผลเปลี่ยน · ')) + 'อัปเดตล่าสุด ' + (at || '-') + ' น. · ← → เปลี่ยนวาระ</span>';
+    nav += '<span class="sp"></span><span class="msg">' + navMsg() + '</span><button class="tl" data-k="reload">🔄 (R)</button><button class="tl ex" data-k="export">⬇ Export Vote Results</button>';
     $('nav').innerHTML = nav;
     fit();
   }
@@ -319,8 +376,12 @@
 
   $('nav').addEventListener('click', function(e){
     var k = e.target.getAttribute && e.target.getAttribute('data-k'); if (!k) return;
-    if (k === 'reload') load(); else go(k);
+    if (k === 'reload') load(); else if (k === 'export') exMenu(); else go(k);
   });
+  $('m').addEventListener('click', function(e){ var k = e.target.getAttribute && e.target.getAttribute('data-k'); if (k === 'export') exMenu(); else if (k) go(k); });
+  var tx = 0, ty = 0; addEventListener('touchstart', function(e){ tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, {passive:true});
+  addEventListener('touchend', function(e){ if (!MOB) return; var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && !(e.target.closest && e.target.closest('#mtabs'))) step(dx < 0 ? 1 : -1); }, {passive:true});
   addEventListener('keydown', function(e){
     if (['ArrowRight','PageDown',' ','ArrowDown'].indexOf(e.key) >= 0) { e.preventDefault(); step(1); }
     else if (['ArrowLeft','PageUp','ArrowUp'].indexOf(e.key) >= 0) { e.preventDefault(); step(-1); }
@@ -356,10 +417,89 @@
       }).catch(function(){})
       .then(function(){ setTimeout(poll, 3000); });
   }
-  function navOnly(){ if (MOB) return; var m = document.querySelector('#nav .msg'); if (m) m.textContent = (err ? '⚠ เชื่อมต่อไม่ได้ กด R ลองใหม่ · ' : (loading ? '⏳ กำลังดึงผล… · ' : '🟢 อัปเดตเองเมื่อผลเปลี่ยน · ')) + 'อัปเดตล่าสุด ' + (at || '-') + ' น. · ← → เปลี่ยนวาระ'; }
+  function navMsg(){ return err ? '⚠ เชื่อมต่อไม่ได้ กด R ลองใหม่' : (loading ? '⏳ กำลังดึงผล…' : '🟢 อัปเดตล่าสุด ' + (at || '-') + ' น.'); }
+  function navOnly(){ if (MOB) return; var m = document.querySelector('#nav .msg'); if (m) m.textContent = navMsg(); }
   function pad(n){ return (n < 10 ? '0' : '') + n; }
-  function now(){ var d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); }
+  function now(){ if (EXP) return STAMP; var d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); }
   setInterval(function(){ var t = now(); document.querySelectorAll('.clk').forEach(function(el){ el.textContent = t; }); }, 500);
+  /* ---------- v3.3: Export Vote Results (สร้างไฟล์ในเครื่อง ไม่ต้องใช้ PIN) ---------- */
+  function exMenu(show){ var m = $('exm'); m.classList.toggle('on', show === undefined ? !m.classList.contains('on') : !!show); }
+  $('exm').addEventListener('click', function(e){ var x = e.target.getAttribute && e.target.getAttribute('data-x'); if (x === 'close') exMenu(false); else if (x === 'pdf' || x === 'zip') exportRun(x); });
+  document.addEventListener('click', function(e){ if ($('exm').classList.contains('on') && !e.target.closest('#exm') && e.target.getAttribute('data-k') !== 'export') exMenu(false); });
+  addEventListener('keydown', function(e){ if (e.key === 'Escape') exMenu(false); });
+  function loadJs(src){ return new Promise(function(ok, bad){ var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function(){ bad(new Error('โหลด ' + src + ' ไม่ได้')); }; document.head.appendChild(s); }); }
+  function bkk(){ var o = {}; new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Bangkok', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'}).formatToParts(new Date()).forEach(function(p){ o[p.type] = p.value; }); return o; }
+  function exOv(html){ var o = $('exo'); if (!html) { if (o) o.remove(); return; } if (!o) { o = document.createElement('div'); o.id = 'exo'; document.body.appendChild(o); } o.innerHTML = '<div class="cd">' + html + '</div>'; }
+  function exProg(i, n, txt, label){ var on = Math.round(i / n * 10); exOv('<div class="t">LOADING</div><div class="bar">' + Array.apply(null, Array(10)).map(function(_, j){ return '<i class="' + (j < on ? 'on' : '') + '"></i>'; }).join('') + '</div><div class="s">' + txt + '</div><div class="d">' + label + ' · ห้ามปิดหน้านี้จนกว่าจะเสร็จ</div>'); }
+  function saveBlob(blob, name){ var u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); }, 60000); }
+  var exBusy = false;
+  async function exportRun(kind){
+    if (exBusy) return; exBusy = true; exMenu(false);
+    var fr = null;
+    try {
+      exProg(0, 1, 'กำลังดึงผลล่าสุด…', 'เตรียมไฟล์');
+      await load();
+      if (!data.length) throw new Error('ยังดึงผลไม่ได้ ลองกด 🔄 แล้ว Export ใหม่');
+      await loadJs(kind === 'pdf' ? 'vendor/jspdf.umd.min.js' : 'vendor/jszip.min.js');
+      var t = bkk(), name = 'VoteResults_' + t.year + '-' + t.month + '-' + t.day + '_' + t.hour + t.minute;
+      var dateTh = new Intl.DateTimeFormat('th-TH', {timeZone:'Asia/Bangkok', day:'numeric', month:'short', year:'numeric'}).format(new Date());
+      window.__vrx = {data: data, meta: meta, at: at, stamp: dateTh + ' · ' + (at || '-') + ' น.'};
+      fr = document.createElement('iframe');
+      fr.setAttribute('aria-hidden', 'true'); fr.tabIndex = -1;
+      fr.style.cssText = 'position:fixed;left:-30000px;top:0;width:1920px;height:1080px;border:0;opacity:0;pointer-events:none';
+      fr.src = 'results.html?exp=1';
+      document.body.appendChild(fr);
+      var fw = await new Promise(function(ok, bad){ var n = 0, iv = setInterval(function(){ var w = fr.contentWindow; if (w && w.__snap) { clearInterval(iv); ok(w); } else if (++n > 300) { clearInterval(iv); bad(new Error('เตรียมหน้า Export ไม่สำเร็จ')); } }, 100); });
+      var ks = keys(), vis = visible(), files = [];
+      var pdf = kind === 'pdf' ? new window.jspdf.jsPDF({orientation:'landscape', unit:'mm', format:'a4', compress:true}) : null;
+      var zip = kind === 'zip' ? new window.JSZip() : null;
+      for (var i = 0; i < ks.length; i++) {
+        var k = ks[i], label = k === 'sum' ? 'สรุปมติ' : 'วาระ ' + k;
+        exProg(i, ks.length, 'กำลังสร้าง' + (pdf ? ' PDF' : 'รูป') + '… หน้า ' + (i + 1) + ' / ' + ks.length, label);
+        var cv = await fw.__snap(k);
+        if (pdf) {
+          if (i) pdf.addPage('a4', 'landscape');
+          var w = 287, h = w * 1080 / 1920;
+          pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', 5, (210 - h) / 2, w, h, undefined, 'FAST');
+        } else {
+          var fn = (i < 10 ? '0' : '') + i + '_' + (k === 'sum' ? 'สรุปมติ' : 'วาระ' + k) + '.png';
+          zip.file(name + '/' + fn, await new Promise(function(ok){ cv.toBlob(ok, 'image/png'); }));
+          files.push(fn);
+        }
+      }
+      exProg(ks.length, ks.length, 'กำลังบันทึกไฟล์…', ks.length + ' หน้า');
+      var blob = pdf ? pdf.output('blob') : await zip.generateAsync({type:'blob'});
+      var out = name + (pdf ? '.pdf' : '.zip');
+      saveBlob(blob, out);
+      exOv('<div class="ok">✔</div><div class="s" style="margin-top:8px">ดาวน์โหลดเรียบร้อย ' + ks.length + ' หน้า</div><div class="fn">' + esc(out) + '</div><div class="d">ไฟล์อยู่ในโฟลเดอร์ Downloads · ปิดเองใน 3 วินาที</div>');
+      setTimeout(function(){ exOv(null); }, 3000);
+    } catch (e) {
+      exOv('<div class="er">⚠</div><div class="s" style="margin-top:8px">Export ไม่สำเร็จ</div><div class="d">' + esc(e && e.message || e) + '</div><div class="d">ปิดเองใน 4 วินาที แล้วลองใหม่</div>');
+      setTimeout(function(){ exOv(null); }, 4000);
+    } finally {
+      if (fr) fr.remove(); exBusy = false;
+    }
+  }
+
+  // หน้าที่เปิดซ่อนใน iframe: รับข้อมูลชุดเดียวกับหน้าหลัก แล้ววาดทีละหน้าเป็นรูป 1920x1080
+  if (EXP) {
+    var px = null; try { px = parent.__vrx; } catch(e) {}
+    if (px) { data = px.data; meta = px.meta; at = px.at; STAMP = px.stamp; }
+    var h2i = loadJs('vendor/html-to-image.js'), fcss = null;
+    window.__snap = async function(k){
+      await h2i; cur = k; render(); fit();
+      try { await document.fonts.ready; } catch(e) {}
+      await new Promise(function(r){ requestAnimationFrame(function(){ requestAnimationFrame(r); }); });
+      var node = k === 'sum' ? $('sum') : $('slide');
+      if (fcss === null) { try { fcss = await htmlToImage.getFontEmbedCSS(node); } catch(e) { fcss = ''; } }
+      var opt = {width:1920, height:1080, pixelRatio:1, backgroundColor:'#f4f6f9', cacheBust:false, style:{transform:'none', left:'0', top:'0'}};
+      if (fcss) opt.fontEmbedCSS = fcss;
+      return htmlToImage.toCanvas(node, opt);
+    };
+    render();
+    return;
+  }
+
   render(); load(); setTimeout(poll, 3000);
   try { document.fonts.ready.then(function(){ if (!MOB) fit(); }); } catch(e) {}
 

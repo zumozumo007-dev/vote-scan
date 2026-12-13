@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>สร้างบัตรลงคะแนน</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link href="fonts/sarabun.css" rel="stylesheet">
+<style>
+  /* หน้าสร้างบัตรลงคะแนน + QR (v3.3): ดึงวาระ/ตัวเลือกจากแท็บ "ตั้งค่าวาระ" · 1 วาระต่อ A4 · ดาวน์โหลด PDF หรือสั่งพิมพ์ */
+  *{box-sizing:border-box}
+  body{margin:0;background:#e9edf2;font-family:"Sarabun",system-ui,sans-serif;color:#13222f}
+  .top{display:flex;align-items:center;gap:12px;background:#fff;border-bottom:4px solid #f47b20;padding:8px 18px;position:sticky;top:0;z-index:5}
+  .top img{width:48px;height:48px}.top h1{margin:0;font-size:26px;font-weight:800;flex:1;line-height:1.2}
+  .top .st{font-size:15px;color:#5b6b7a;font-weight:600}
+  .ctl{background:#fff;margin:14px;border-radius:14px;padding:14px 16px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  .ctl h2{margin:0 0 8px;font-size:19px}
+  .ags{display:flex;flex-wrap:wrap;gap:8px}
+  .ags label{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:10px;background:#eef2f6;font-weight:800;font-size:17px;cursor:pointer;user-select:none;border:2px solid transparent}
+  .ags label.on{background:#fff4ea;border-color:#f47b20}
+  .ags label.off{color:#8a98a6}
+  .ags label small{font-weight:600;font-size:12.5px;color:#8a98a6}
+  .ags input{width:20px;height:20px;accent-color:#f47b20}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+  .btns button{font:inherit;font-size:16px;font-weight:800;border:0;border-radius:10px;min-height:44px;padding:0 16px;cursor:pointer;background:#e3e8ee;color:#13222f}
+  .btns button.pr{background:#f47b20;color:#fff}.btns button.dk{background:#13222f;color:#fff}
+  .btns button:disabled{opacity:.45;cursor:default}
+  .btns .cnt{font-size:15px;color:#5b6b7a;font-weight:700;margin-left:4px}
+  .msg{margin:14px;text-align:center;font-size:20px;font-weight:800;color:#5b6b7a}
+  .tip{font-size:13.5px;color:#6b7c8c;margin-top:8px;line-height:1.5}
+  #pv{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;padding:4px 14px 30px}
+  .pv{width:calc(210mm * var(--s));height:calc(297mm * var(--s));box-shadow:0 4px 14px rgba(0,0,0,.18);background:#fff;overflow:hidden;position:relative}
+  .pv .sheet{transform:scale(var(--s));transform-origin:0 0;position:absolute;left:0;top:0}
+  .pvl{text-align:center;font-weight:800;font-size:14px;color:#5b6b7a;margin-top:4px}
+  @media (max-width:600px){.top h1{font-size:20px}.top .st{display:none}.top img{width:38px;height:38px}.ctl h2{font-size:17px}}
+  .foot{text-align:center;color:#6b7c8c;font-size:12.5px;padding:0 10px 24px}
+  #ov{position:fixed;inset:0;background:rgba(19,34,47,.55);display:none;align-items:center;justify-content:center;z-index:50}
+  #ov.on{display:flex}
+  #ov .cd{background:#fff;border:4px solid #13222f;border-radius:16px;padding:28px 36px;width:600px;max-width:calc(100vw - 24px);text-align:center}
+  #ov .t{font-size:38px;font-weight:800;letter-spacing:6px}
+  #ov .bar{display:flex;gap:6px;margin:14px 0 12px}#ov .bar i{flex:1;height:22px;border:3px solid #13222f;border-radius:4px}#ov .bar i.on{background:#f47b20}
+  #ov .s{font-size:22px;font-weight:800}#ov .d{font-size:16px;color:#5b6b7a;margin-top:6px}
+  #ov .ok{font-size:60px;color:#12a150;line-height:1}
+  #ov .fn{font-family:monospace;font-size:16px;background:#f1f4f7;padding:8px 12px;border-radius:8px;display:inline-block;margin-top:10px;word-break:break-all}
+
+  /* ---------- บัตร A4 (หน่วย mm) ---------- */
+  .sheet{width:210mm;height:297mm;background:#fff;color:#111;overflow:hidden;font-family:"Sarabun",sans-serif;--rowh:20mm;--q:13.5mm}
+  .sheet .in{padding:11mm 12mm 9mm}
+  .b-hd{border:1.6pt solid #111;padding:3.5mm 5mm 4mm}
+  .b-t{font-weight:800;font-size:17pt;white-space:nowrap;border-bottom:.6pt solid #bbb;padding-bottom:2.5mm;margin-bottom:4mm;line-height:1.35}
+  .b-ln{display:flex;justify-content:space-between;font-size:14.5pt;font-weight:800;line-height:1.5}
+  .b-ins{background:#eef1f6;border:.6pt solid #c9cfdb;font-size:11.5pt;line-height:1.5;padding:2mm 3.5mm;margin:4mm 0 3mm;font-weight:600}
+  .b-sec{font-weight:800;font-size:16.5pt;line-height:1.45;margin:2mm 0 1.5mm}
+  .b-sec2{font-weight:800;font-size:15pt;margin:3mm 0 1mm}
+  .b-blank{display:block;border-bottom:1.2pt dotted #555;height:10mm;margin:0 0 1mm}
+  .sheet table{width:100%;border-collapse:collapse;table-layout:fixed}
+  .sheet th{background:#eef1f6;font-size:12pt;text-align:center;padding:1.5mm 1mm;border:1pt solid #111;white-space:nowrap;font-weight:800;line-height:1.3}
+  .sheet th.l{text-align:left;padding-left:2.5mm}
+  .sheet td{border:1pt solid #111;padding:1mm 3mm;vertical-align:middle}
+  .vt td{height:var(--rowh)}
+  .vt .bx{width:27mm;text-align:center}
+  .vt .q{width:calc(var(--q) + 10mm);min-width:44mm;text-align:center;padding:1mm .5mm}
+  .vt th.q{width:max(calc(var(--q) + 10mm), 44mm)}
+  .vt td.q{width:max(calc(var(--q) + 10mm), 44mm)}
+  .box{width:14mm;height:14mm;border:2pt solid #111;margin:auto}
+  .opt{font-size:17pt;line-height:1.5;font-weight:800}
+  .opt .sub{font-weight:600;font-size:13.5pt;line-height:1.45;color:#333}
+  .qr{display:block;margin:0 auto;width:var(--q);height:var(--q)}
+  .qr svg{width:100%;height:100%;display:block}
+  .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:9pt;color:#555;line-height:1.2}
+  .b-ft{font-size:10.5pt;color:#333;margin-top:2.5mm;font-weight:600}
+  .cg td{height:9.2mm;font-size:13.5pt}
+  .cg .cn{width:15mm;text-align:center}
+  .cg .cx{width:21mm;text-align:center;padding:.5mm}
+  .cg th{font-size:11pt;padding:1mm .5mm}
+  .cg td.ch{font-weight:800;padding-left:3mm;line-height:1.25}
+  .cg td.ch small{font-weight:600;font-size:11pt;color:#333}
+  .sbox{width:7.5mm;height:7.5mm;border:1.6pt solid #111;margin:auto}
+  .cnote{font-size:11.5pt;line-height:1.45;margin:1.5mm 0 0;color:#222;font-weight:600}
+  .ck{font-family:"Segoe UI Symbol","Apple Symbols","DejaVu Sans",sans-serif;font-weight:800}
+
+  @media print{
+    @page{size:A4 portrait;margin:0}
+    body{background:#fff}
+    .top,.ctl,.msg,.foot,.pvl,#ov{display:none!important}
+    #pv{display:block;padding:0}
+    .pv{width:210mm;height:297mm;box-shadow:none;page-break-after:always;break-after:page;overflow:hidden}
+    .pv:last-child{page-break-after:auto;break-after:auto}
+    .pv .sheet{transform:none}
+  }
+</style>
+</head>
+<body>
+<div class="top"><img src="logo.png" alt=""><h1>สร้างบัตรลงคะแนน + QR</h1><span class="st" id="st">กำลังโหลด…</span></div>
+<div class="ctl">
+  <h2>เลือกวาระที่จะสร้างบัตร (1 วาระ = A4 1 แผ่น)</h2>
+  <div class="ags" id="ags"></div>
+  <div class="btns">
+    <button type="button" id="all">เลือกทั้งหมด</button>
+    <button type="button" id="none">ไม่เลือก</button>
+    <button type="button" class="pr" id="dl" disabled>⬇ ดาวน์โหลด PDF</button>
+    <button type="button" class="dk" id="pr" disabled>🖨 พิมพ์</button>
+    <span class="cnt" id="cnt"></span>
+  </div>
+  <div class="tip">ชื่อเรื่อง ตัวเลือก และผู้สมัคร ดึงจากแท็บ “ตั้งค่าวาระ” ใน Google Sheet (แก้ที่แท็บนั้น แล้วกดโหลดหน้านี้ใหม่) · ข้อความรองใต้ตัวเลือก: ในช่องข้อความบัตรให้คั่นด้วย <b>//</b> · วาระที่ติ๊ก “สำรอง” จะเป็นบัตรเว้นบรรทัดให้เขียนชื่อเรื่อง</div>
+</div>
+<div class="msg" id="msg">⏳ กำลังดึงวาระจาก Google Sheet…</div>
+<div id="pv"></div>
+<div class="foot" id="foot"></div>
+<div id="ov"><div class="cd" id="ovc"></div></div>
+<script src="vendor/qrcode.js"></script>
+<script>
+(function(){
+  var PAGE_VERSION = '3.3';   // v3.3: หน้าใหม่ สร้างบัตรลงคะแนน + QR จากแท็บตั้งค่าวาระ
+  var API_URL = 'https://script.google.com/macros/s/AKfycbyOMOoKcIShA6vWW-D0Rx39eI4GwHJY7XfOaRgxWO4jAay0qwX7NMEQF-VD-G-CutVp/exec';
+  try { var qp = new URLSearchParams(location.search).get('api'); if (qp) API_URL = qp; } catch(e) {}
+  var $ = function(id){ return document.getElementById(id); };
+  $('foot').textContent = 'Developed by Apichart Wanatampitak (Committee Member) · Version ' + PAGE_VERSION;
+  var AGS = [], SEL = {}, MM = 96 / 25.4, QR_MAX = 36;
+
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function qrSvg(text){ var q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({cellSize: 4, margin: 8, scalable: true}); }
+  var CK = '<span class="ck">✓</span>';
+
+  function optRow(o, partial){
+    var p = String(o.text || '').split('//'), main = p[0].trim(), sub = p.slice(1).join('//').trim();
+    var subH = sub ? esc(sub) : (o.code === partial ? 'ติ๊ก (' + CK + ') ช่อง “ไม่รับรอง” ในตารางด้านบน' : '');
+    return '<tr><td class="bx"><div class="box"></div></td><td class="opt">' + esc(main) + (subH ? '<div class="sub">' + subH + '</div>' : '') + '</td>' +
+      '<td class="q"><div class="qr">' + qrSvg(o.code) + '</div><div class="code">' + esc(o.code) + '</div></td></tr>';
+  }
+  function candTable(a){
+    var n = a.cands.length || 11, half = Math.ceil(n / 2), rows = '';
+    function cell(i){
+      if (i > n) return '<td class="cn"></td><td class="ch"></td><td class="cx"></td>';
+      var c = a.cands[i - 1];
+      return '<td class="cn">' + i + '</td><td class="ch">' + (c && c.name ? esc(c.name) + (c.house ? '<br><small>' + esc(c.house) + '</small>' : '') : '29/') + '</td><td class="cx"><div class="sbox"></div></td>';
+    }
+    for (var i = 1; i <= half; i++) rows += '<tr>' + cell(i) + cell(i + half) + '</tr>';
+    return '<table class="cg"><tr><th class="cn">ลำดับ</th><th class="l">ผู้สมัคร' + (a.cands.length ? '' : ' บ้านเลขที่') + '</th><th class="cx">ไม่รับรอง<br>(' + CK + ')</th>' +
+      '<th class="cn">ลำดับ</th><th class="l">ผู้สมัคร' + (a.cands.length ? '' : ' บ้านเลขที่') + '</th><th class="cx">ไม่รับรอง<br>(' + CK + ')</th></tr>' + rows + '</table>' +
+      '<div class="cnote">* ช่อง “ไม่รับรอง” ใช้เฉพาะเมื่อเลือก <b>“รับรองบางท่าน”</b> ด้านล่าง: ติ๊ก (' + CK + ') หลังผู้สมัครที่ <b>ไม่รับรอง</b> ท่านที่ไม่ได้ติ๊ก = รับรอง</div>' +
+      '<div class="b-sec2">ลงคะแนน (เลือก 1 ตัวเลือก)</div>';
+  }
+  function sheetHtml(a){
+    var opts = a.opts.slice();
+    if (a.partial) {   // วาระผู้สมัคร: เรียง รับรองทั้งหมด → รับรองบางท่าน → ตัวเลือกอื่น → งดออกเสียง (เหมือนบัตร v3.2)
+      var pi = opts.findIndex(function(o){ return o.code === a.partial; });
+      if (pi > 1) opts.splice(1, 0, opts.splice(pi, 1)[0]);
+    }
+    var title = a.optional ? esc(a.no) + ' เรื่อง <span class="b-blank"></span><span class="b-blank"></span>' : esc(a.no) + ' ' + esc(a.full);
+    return '<div class="sheet"><div class="in">' +
+      '<div class="b-hd"><div class="b-t">บัตรลงคะแนนการประชุมใหญ่สามัญประจำปี (วาระที่ ' + esc(a.no) + ')</div>' +
+      '<div class="b-ln"><span>บ้านเลขที่: 29/______________</span><span>ลงชื่อ: _________________________</span></div></div>' +
+      '<div class="b-ins"><b>คำชี้แจง:</b> กรุณาทำเครื่องหมายถูก (<b>' + CK + '</b>) ในช่องสี่เหลี่ยมเพียง <b>1 ตัวเลือก</b> (ห้ามขีดเขียนทับ QR Code)</div>' +
+      '<div class="b-sec">' + title + '</div>' + (a.partial ? candTable(a) : '') +
+      '<table class="vt"><tr><th class="bx">เลือก (' + CK + ')</th><th class="l">ตัวเลือกในการลงคะแนน</th><th class="q">QR เจ้าหน้าที่สแกน</th></tr>' +
+      opts.map(function(o){ return optRow(o, a.partial); }).join('') + '</table>' +
+      '<div class="b-ft">* สำหรับเจ้าหน้าที่: สแกนเฉพาะ QR Code ในแถวที่ลูกบ้านทำเครื่องหมายถูก</div>' +
+      '</div></div>';
+  }
+  // ยืดความสูงแถวให้เต็ม A4 (QR ใหญ่สุด 36 มม.) แล้วลดลงทีละ 0.5 มม. จนพอดี 1 หน้า
+  function fitSheet(sh){
+    var inn = sh.querySelector('.in'), lim = 297 * MM - 2, r = 75;
+    while (r > 16) {
+      sh.style.setProperty('--rowh', r + 'mm'); sh.style.setProperty('--q', Math.min(QR_MAX, r - 6.5) + 'mm');
+      if (inn.offsetHeight <= lim) break;
+      r -= 0.5;
+    }
+  }
+
+  function chosen(){ return AGS.filter(function(a){ return SEL[a.no]; }); }
+  function renderList(){
+    $('ags').innerHTML = AGS.map(function(a){
+      return '<label class="' + (SEL[a.no] ? 'on ' : '') + (a.active ? '' : 'off') + '"><input type="checkbox" data-no="' + esc(a.no) + '"' + (SEL[a.no] ? ' checked' : '') + '>' + esc(a.no) +
+        (a.active ? '' : ' <small>(ปิดอยู่)</small>') + (a.optional ? ' <small>(สำรอง)</small>' : '') + '</label>';
+    }).join('');
+    var n = chosen().length;
+    $('cnt').textContent = n ? 'เลือกแล้ว ' + n + ' วาระ = ' + n + ' แผ่น' : 'ยังไม่ได้เลือกวาระ';
+    $('dl').disabled = $('pr').disabled = !n;
+  }
+  function scale(){ var w = Math.min(innerWidth - 40, 560); return Math.max(0.3, Math.min(1, w / (210 * MM))); }
+  function renderPreview(){
+    var s = scale(), list = chosen();
+    $('pv').style.setProperty('--s', s);
+    $('pv').innerHTML = list.map(function(a){ return '<div><div class="pv">' + sheetHtml(a) + '</div><div class="pvl">วาระ ' + esc(a.no) + '</div></div>'; }).join('');
+    $('msg').style.display = list.length ? 'none' : 'block';
+    if (!list.length) $('msg').textContent = 'เลือกวาระด้านบนเพื่อดูตัวอย่างบัตร';
+    var go = function(){ document.querySelectorAll('#pv .sheet').forEach(fitSheet); };
+    go(); try { document.fonts.ready.then(go); } catch(e) {}
+  }
+  function refresh(){ renderList(); renderPreview(); }
+
+  $('ags').addEventListener('change', function(e){ var no = e.target.getAttribute('data-no'); if (no) { SEL[no] = e.target.checked; refresh(); } });
+  $('all').onclick = function(){ AGS.forEach(function(a){ SEL[a.no] = true; }); refresh(); };
+  $('none').onclick = function(){ SEL = {}; refresh(); };
+  $('pr').onclick = function(){ window.print(); };
+  var rT; addEventListener('resize', function(){ clearTimeout(rT); rT = setTimeout(function(){ $('pv').style.setProperty('--s', scale()); }, 150); });
+
+  /* ---------- ดาวน์โหลด PDF (สร้างในเครื่อง) ---------- */
+  function loadJs(src){ return new Promise(function(ok, bad){ if (document.querySelector('script[src="' + src + '"]')) return ok(); var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function(){ bad(new Error('โหลด ' + src + ' ไม่ได้')); }; document.head.appendChild(s); }); }
+  function ov(html){ $('ovc').innerHTML = html || ''; $('ov').classList.toggle('on', !!html); }
+  function prog(i, n, txt){ var on = Math.round(i / n * 10); ov('<div class="t">LOADING</div><div class="bar">' + Array.apply(null, Array(10)).map(function(_, j){ return '<i class="' + (j < on ? 'on' : '') + '"></i>'; }).join('') + '</div><div class="s">' + txt + '</div><div class="d">ห้ามปิดหน้านี้จนกว่าจะเสร็จ</div>'); }
+  function bkk(){ var o = {}; new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Bangkok', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'}).formatToParts(new Date()).forEach(function(p){ o[p.type] = p.value; }); return o; }
+  var busy = false;
+  $('dl').onclick = async function(){
+    if (busy) return; busy = true;
+    try {
+      prog(0, 1, 'กำลังเตรียม…');
+      await Promise.all([loadJs('vendor/html-to-image.js'), loadJs('vendor/jspdf.umd.min.js')]);
+      try { await document.fonts.ready; } catch(e) {}
+      var sheets = Array.prototype.slice.call(document.querySelectorAll('#pv .sheet')), list = chosen();
+      var pdf = new window.jspdf.jsPDF({orientation:'portrait', unit:'mm', format:'a4', compress:true}), fcss = '';
+      try { fcss = await htmlToImage.getFontEmbedCSS(sheets[0]); } catch(e) {}
+      for (var i = 0; i < sheets.length; i++) {
+        prog(i, sheets.length, 'กำลังสร้าง PDF… หน้า ' + (i + 1) + ' / ' + sheets.length + ' (วาระ ' + esc(list[i].no) + ')');
+        var opt = {width: Math.round(210 * MM), height: Math.round(297 * MM), pixelRatio: 2.5, backgroundColor: '#ffffff', style: {transform: 'none', left: '0', top: '0'}};
+        if (fcss) opt.fontEmbedCSS = fcss;
+        var cv = await htmlToImage.toCanvas(sheets[i], opt);
+        if (i) pdf.addPage('a4', 'portrait');
+        pdf.addImage(cv.toDataURL('image/png'), 'PNG', 0, 0, 210, 297, undefined, 'FAST');
+      }
+      var t = bkk(), name = 'VoteForms_' + (list.length === 1 ? 'วาระ' + list[0].no + '_' : '') + t.year + '-' + t.month + '-' + t.day + '_' + t.hour + t.minute + '.pdf';
+      var blob = pdf.output('blob'), u = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); }, 60000);
+      ov('<div class="ok">✔</div><div class="s" style="margin-top:8px">ดาวน์โหลดเรียบร้อย ' + sheets.length + ' แผ่น</div><div class="fn">' + esc(name) + '</div><div class="d">ปิดเองใน 3 วินาที · พิมพ์แบบ A4 ขนาดจริง (100%) เพื่อให้ QR อ่านง่าย</div>');
+      setTimeout(function(){ ov(''); }, 3000);
+    } catch (e) {
+      ov('<div class="s">⚠ สร้าง PDF ไม่สำเร็จ</div><div class="d">' + esc(e && e.message || e) + ' · ลองใหม่ หรือใช้ปุ่ม 🖨 พิมพ์ แล้วเลือก “บันทึกเป็น PDF”</div>');
+      setTimeout(function(){ ov(''); }, 5000);
+    } finally { busy = false; }
+  };
+
+  /* ---------- ดึงวาระจาก Google Sheet ---------- */
+  fetch(API_URL, {method:'POST', body: JSON.stringify({action:'ballots'}), redirect:'follow'})
+    .then(function(r){ return r.json(); })
+    .then(function(s){
+      if (!s || !s.ok || !s.agendas) throw new Error(s && s.error || 'ระบบยังไม่รองรับ (ติดตั้ง Code.gs 3.3 + Deploy เวอร์ชันใหม่)');
+      AGS = s.agendas; AGS.forEach(function(a){ if (a.active) SEL[a.no] = true; });
+      $('st').textContent = 'วาระทั้งหมด ' + AGS.length + ' · เปิดใช้ ' + AGS.filter(function(a){ return a.active; }).length;
+      refresh();
+    })
+    .catch(function(e){ $('msg').textContent = '⚠ ดึงวาระไม่ได้: ' + (e && e.message || e); $('st').textContent = 'เชื่อมต่อไม่ได้'; });
+})();
+</script>
+</body>
+</html>
