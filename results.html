@@ -27,14 +27,28 @@
   #sum .clk{font-size:48px;margin-left:auto}
   .sub{flex:none;font-size:62px;font-weight:800;padding:14px 40px 0;color:#33475b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
   .bars{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;padding:0 40px}
-  .b{display:grid;grid-template-columns:640px 1fr 300px;align-items:center;gap:26px}
-  .b .l{font-size:76px;font-weight:800;white-space:nowrap;line-height:1.25;overflow:hidden;text-overflow:ellipsis}
-  .b .t{height:130px;background:#e3e8ee;border-radius:22px;position:relative;overflow:hidden}
-  .b .t i{position:absolute;left:0;top:0;bottom:0;border-radius:22px;background:#8fb3e6;transition:width .8s}
-  .b .p{font-size:108px;font-weight:800;text-align:right;line-height:1.2}
-  .b.win .l,.b.win .p{color:#0b7a3b}.b.win .t i{background:#12a150}
-  .b.tie .l,.b.tie .p{color:#9a6200}.b.tie .t i{background:#f0b429}
-  .b.ab .l,.b.ab .p{color:#8a98a6;font-size:60px}.b.ab .t{height:70px}.b.ab .t i{background:#c3ccd5}
+  /* v3.1: ป้าย | แท่ง | คะแนน (อัตราส่วนกรรมสิทธิ์) | % ต่อผู้เข้าร่วมประชุม */
+  .b{display:grid;grid-template-columns:540px 1fr 370px 300px;align-items:center;gap:22px}
+  .b .l{font-size:66px;font-weight:800;white-space:nowrap;line-height:1.25;overflow:hidden;text-overflow:ellipsis}
+  .b .t{height:104px;background:#e3e8ee;border-radius:20px;position:relative;overflow:hidden}
+  .b .t i{position:absolute;left:0;top:0;bottom:0;border-radius:20px;background:#8fb3e6;transition:width .8s}
+  .b .s{font-size:58px;font-weight:800;text-align:right;line-height:1.2;font-variant-numeric:tabular-nums}
+  .b .p{font-size:78px;font-weight:800;text-align:right;line-height:1.2;font-variant-numeric:tabular-nums}
+  .b.win .l,.b.win .p,.b.win .s{color:#0b7a3b}.b.win .t i{background:#12a150}
+  .b.tie .l,.b.tie .p,.b.tie .s{color:#9a6200}.b.tie .t i{background:#f0b429}
+  .b.ab .l,.b.ab .p,.b.ab .s{color:#8a98a6;font-size:50px}.b.ab .t{height:54px}.b.ab .t i{background:#c3ccd5}
+  .b.nb .l,.b.nb .p,.b.nb .s{color:#a0acb8;font-size:50px}.b.nb .t{height:54px;background:repeating-linear-gradient(45deg,#eef1f4 0 14px,#e3e8ee 14px 28px)}.b.nb .t i{background:#d4dbe2}
+  .tot{flex:none;display:flex;justify-content:space-between;gap:30px;margin:0 40px 12px;padding-top:10px;border-top:4px solid #13222f;font-size:38px;font-weight:800;color:#33475b;white-space:nowrap}
+  .tot b{color:#13222f;font-variant-numeric:tabular-nums}
+  /* v3.1 วาระผู้สมัคร: ตารางคะแนนรายท่าน */
+  .ct{flex:1;min-height:0;padding:6px 40px 8px;display:flex}
+  .ct table{height:100%;font-size:32px;border-radius:16px}
+  .ct th{font-size:27px;padding:6px 14px;text-align:center;line-height:1.15}.ct th.g{background:#7a3e00}
+  .ct td{padding:0 14px;text-align:right;font-variant-numeric:tabular-nums;line-height:1.15;border-top-width:1px}
+  #slide.cs .sub{font-size:48px;padding-top:6px}#slide.cs .res{font-size:66px;padding:8px 30px}#slide.cs .tot{font-size:32px;margin-bottom:8px}
+  .ct td.c{text-align:center}.ct td.n{text-align:left;max-width:560px;overflow:hidden;text-overflow:ellipsis}
+  .ct td.hl{color:#b71c1c;background:#fde2e1!important}.ct td.z{color:#aab4be}
+  .ct tr.sub td{color:#6b7c8c;font-size:28px}
   .res{flex:none;margin:0 40px 14px;background:#12a150;color:#fff;border-radius:28px;padding:14px 36px;font-size:92px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
   .res.neg{background:#b71c1c}.res.tie{background:#d48a00}
   .wait{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;text-align:center}
@@ -56,6 +70,7 @@
   td.a{color:#f47b20;text-align:center;width:150px;border-right:2px solid #e3e8ee}th.a{text-align:center;border-right:2px solid #2d4f70}
   td.r{width:440px;border-left:2px solid #e3e8ee}th.r{border-left:2px solid #2d4f70}
   .ok{color:#0b7a3b}.no{color:#b71c1c}.tq{color:#9a6200}.pd{color:#8a98a6}
+  td .sc{display:block;font-size:26px;color:#6b7c8c;font-weight:700;line-height:1.2;margin-top:2px;white-space:normal}
   #sum .foot{flex:none;text-align:center;font-size:22px;color:#6b7c8c;padding:110px 0 10px;line-height:1.3}
 
   /* ---------- แถบควบคุม (ซ่อนเองเมื่อไม่ขยับเมาส์) ---------- */
@@ -81,6 +96,45 @@
   #ldp span{font-size:16px;font-weight:700;color:#13222f}
   @keyframes ldfill{0%,4%{background:transparent}9%,82%{background:#f47b20}92%,100%{background:transparent}}
   @media print{#ldp{display:none!important}}
+
+  /* ---------- v3.1 มือถือ: หน้าสรุปมติแบบปรับตามจอ (แนวตั้ง = ตัดบรรทัด + แถบแนะนำหมุนจอ, แนวนอน = ตารางเต็มความกว้าง) ---------- */
+  #m{display:none;font-family:"Sarabun",system-ui,sans-serif;color:#13222f}
+  body.mob{overflow:auto;height:auto}
+  body.mob #slide,body.mob #sum,body.mob #nav{display:none!important}
+  body.mob #m{display:block}
+  body.mob #ldp{bottom:14px;right:10px;padding:5px 9px;border-width:2px}body.mob #ldp .ldbar{width:80px;height:18px;border-width:2px;padding:2px}body.mob #ldp b{font-size:13px}body.mob #ldp span:last-child{display:none}
+  #m .mtop{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;background:#fff;border-bottom:3px solid #f47b20;padding:6px 12px}
+  #m .mtop img{width:34px;height:34px}#m .mtop h1{font-size:22px;margin:0;font-weight:800;flex:1;line-height:1.2}
+  #m .mtop .clk{font-size:16px}
+  #m .hint{margin:8px 10px 0;background:#fff4e8;border:1.5px solid #f6b77f;color:#8a4b0f;border-radius:10px;padding:6px 10px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px}
+  #m .hint button{margin-left:auto;border:0;background:none;color:#b0703a;font-size:20px;font-weight:800;padding:0 4px;cursor:pointer}
+  #m .mw{padding:8px 8px 0}
+  #m table{height:auto;border-radius:10px;font-size:15px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+  #m th{font-size:13px;padding:6px;line-height:1.25}
+  #m td{padding:5px 6px;border-top:1px solid #e3e8ee;white-space:normal;vertical-align:middle;line-height:1.3}
+  #m td.a{width:44px;padding:5px 2px;border-right:1px solid #e3e8ee}#m td.r{width:40%;border-left:1px solid #e3e8ee}
+  #m td .sc{font-size:12px}
+  #m h2{font-size:18px;margin:18px 10px 4px;font-weight:800}
+  #m .card{background:#fff;border-radius:12px;margin:8px;box-shadow:0 2px 6px rgba(0,0,0,.08);overflow:hidden}
+  #m .card .ch{padding:8px 10px;font-weight:800;font-size:15px;line-height:1.3;border-bottom:2px solid #f47b20}
+  #m .card .ch span{color:#f47b20}
+  #m .card .cr{padding:6px 10px 8px;font-weight:800;font-size:15px}
+  #m .card table{box-shadow:none;border-radius:0;font-size:14px}
+  #m .card td{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  #m .card td.l{text-align:left;white-space:normal}
+  #m .card th{text-align:right}#m .card th.l{text-align:left}
+  #m .card tr.w td{color:#0b7a3b}#m .card tr.g td{color:#7a8794}#m .card tr.t td{background:#eef2f6;font-weight:800}
+  #m .card td.hl{color:#b71c1c}
+  #m .card td small{display:block;font-size:11px;color:#6b7c8c;font-weight:700}
+  #m .note{font-size:13px;color:#33475b;font-weight:700;margin:10px 12px;line-height:1.5}
+  #m .note b{float:right;font-variant-numeric:tabular-nums}
+  #m .mfoot{text-align:center;color:#6b7c8c;font-size:11px;padding:14px 8px 24px}
+  @media (orientation:landscape){
+    #m .hint{display:none!important}
+    #m .mtop,#m .mw,#m h2,#m .note{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+    #m .mw td{white-space:nowrap}#m td.r{width:auto}
+    #m .cards{display:grid;grid-template-columns:1fr 1fr;padding:0 max(4px,env(safe-area-inset-left))}
+  }
 </style>
 </head>
 <body>
@@ -88,21 +142,31 @@
 <div id="sum" class="stage">
   <div class="top"><img src="logo.png" alt=""><h1>สรุปมติที่ประชุม</h1><div class="clk"></div></div>
   <div class="wrap"><table><thead><tr><th class="a">วาระ</th><th>เรื่อง</th><th class="r">มติที่ประชุม</th></tr></thead><tbody id="rows"></tbody></table></div>
-  <div class="foot">Developed by Apichart Wanatampitak (Committee Member) · Version 3.0</div>
+  <div class="foot">Developed by Apichart Wanatampitak (Committee Member) · Version 3.1</div>
 </div>
 <div id="nav"></div>
+<div id="m"></div>
 <div id="ldp"><b>LOADING</b><span class="ldbar"><i style="animation-delay:0.00s"></i><i style="animation-delay:0.12s"></i><i style="animation-delay:0.24s"></i><i style="animation-delay:0.36s"></i><i style="animation-delay:0.48s"></i><i style="animation-delay:0.60s"></i><i style="animation-delay:0.72s"></i><i style="animation-delay:0.84s"></i><i style="animation-delay:0.96s"></i><i style="animation-delay:1.08s"></i></span><span>กำลังดึงผลล่าสุด…</span></div>
 <script>
 (function(){
-  var PAGE_VERSION = '3.0';   // v3.0: อัปเดตเองเมื่อข้อมูลเปลี่ยน (ถามเลขเวอร์ชันทุก 3 วิ) + กด R / ปุ่ม 🔄 / เปลี่ยนวาระ ก็ดึงได้ · ผลไม่เปลี่ยน = ไม่วาดใหม่ (ไม่กระพริบ)
+  var PAGE_VERSION = '3.1';   // v3.1: วาระตามแท็บตั้งค่าวาระ + คะแนนทุกตัวเลือก + ไม่ส่งใบโหวต + วาระผู้สมัคร + หน้ามือถือ · v3.0: อัปเดตเองเมื่อข้อมูลเปลี่ยน (ถามเลขเวอร์ชันทุก 3 วิ) + กด R / ปุ่ม 🔄 / เปลี่ยนวาระ ก็ดึงได้ · ผลไม่เปลี่ยน = ไม่วาดใหม่ (ไม่กระพริบ)
   var API_URL = 'https://script.google.com/macros/s/AKfycbyOMOoKcIShA6vWW-D0Rx39eI4GwHJY7XfOaRgxWO4jAay0qwX7NMEQF-VD-G-CutVp/exec';
   try { var qp = new URLSearchParams(location.search).get('api'); if (qp) API_URL = qp; } catch(e) {}
   var $ = function(id){ return document.getElementById(id); };
   var CREDIT = 'Developed by Apichart Wanatampitak (Committee Member) · Version ' + PAGE_VERSION;
-  var data = [], cur = location.hash ? decodeURIComponent(location.hash.slice(1)) : 'sum', at = '', err = false;
+  var data = [], meta = {}, cur = location.hash ? decodeURIComponent(location.hash.slice(1)) : 'sum', at = '', err = false;
 
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-  function pct(p){ return (Math.round(p * 10) / 10).toFixed(1) + '%'; }
+  function pct(p){ return (Math.round(p * 100) / 100).toFixed(2) + '%'; }
+  function num(x){ return (Number(x) || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+  function hasCands(a){ return a.cands && a.cands.length && a.houses > 0; }
+  // คะแนนใต้มติ (ตารางสรุป): ตัวเลือกที่ชนะ / วาระผู้สมัคร = จำนวนท่านที่รับรอง
+  function winLine(a){
+    if (!a.ready || !a.houses) return '';
+    if (hasCands(a)) return 'รับรอง ' + a.passCount + ' / ' + a.cands.length + ' ท่าน (เกิน 50%)';
+    var w = a.options.filter(function(o){ return o.win || o.tie; });
+    return w.length ? w.map(function(o){ return num(o.ratio) + ' · ' + pct(o.pct); }).join(' / ') : '';
+  }
 
   // วาระที่ไม่มีบัตรและไม่มีมติกรอกเอง (เช่น 7.2 ถ้าไม่ได้ใช้) ไม่ต้องแสดง ยกเว้นวาระหลัก
   function visible(){ return data.filter(function(a){ return !a.optional || a.houses > 0 || a.manual; }); }
@@ -124,18 +188,37 @@
         (a.review > 0 ? 'รอตรวจสอบบัตรอีก ' + a.review + ' รายการ' : 'ยังไม่มีบัตรที่นับในวาระนี้') + '</div></div>';
     } else if (!a.houses) {   // มติกรอกเอง (เช่น วาระ 5 นับมือ)
       h += '<div class="big"><div class="res' + (a.negative ? ' neg' : '') + '">🏆 มติที่ประชุม: ' + esc(a.resolution) + '</div></div>';
+    } else if (hasCands(a)) {   // v3.1 วาระผู้สมัคร: คะแนนรายท่าน
+      var ab = a.options.filter(function(o){ return o.abstain; })[0] || {ratio:0, pct:0};
+      h += '<div class="ct"><table><thead><tr><th>ลำดับ</th><th>รายชื่อ</th><th>เลขที่บ้าน</th><th>รับรอง</th><th>%</th><th class="g">ไม่รับรอง</th><th class="g">%</th><th>ผล</th></tr></thead><tbody>';
+      a.cands.forEach(function(c){
+        h += '<tr><td class="c">' + c.no + '</td><td class="n">' + esc(c.name) + '</td><td class="c">' + esc(c.house) + '</td><td class="' + (c.pass ? 'ok' : 'no') + '">' + num(c.yes) + '</td><td>' + pct(c.yesPct) + '</td>' +
+          '<td class="' + (c.no_ > 0 ? 'hl' : 'z') + '">' + num(c.no_) + '</td><td class="' + (c.no_ > 0 ? '' : 'z') + '">' + pct(c.noPct) + '</td><td class="c ' + (c.pass ? 'ok">รับรอง' : 'no">ไม่ถึงเกณฑ์') + '</td></tr>';
+      });
+      h += '<tr class="sub"><td></td><td class="n">งดออกเสียง</td><td></td><td>' + num(ab.ratio) + '</td><td>' + pct(ab.pct) + '</td><td></td><td></td><td></td></tr>';
+      h += '<tr class="sub"><td></td><td class="n">ไม่ส่งใบโหวต</td><td></td><td>' + num(a.noBallot) + '</td><td>' + pct(a.noPct) + '</td><td></td><td></td><td></td></tr>';
+      h += '</tbody></table></div>' + totHtml(a);
+      h += '<div class="res' + (a.negative ? ' neg' : '') + '">🏆 มติที่ประชุม: ' + esc(a.resolution) + '</div>';
     } else {
       h += '<div class="bars">';
       a.options.forEach(function(o){
         var c = o.abstain ? 'ab' : (o.win ? 'win' : (o.tie ? 'tie' : ''));
-        h += '<div class="b ' + c + '"><div class="l">' + (o.win ? '✔ ' : '') + esc(o.label) + '</div><div class="t"><i style="width:' + Math.max(0, Math.min(100, o.pct)).toFixed(1) + '%"></i></div><div class="p">' + pct(o.pct) + '</div></div>';
+        h += barHtml(c, (o.win ? '✔ ' : '') + esc(o.label), o.ratio, o.pct);
       });
-      h += '</div>';
+      if (a.noBallot != null) h += barHtml('nb', 'ไม่ส่งใบโหวต', a.noBallot, a.noPct);   // (Code.gs เก่ายังไม่มีค่านี้)
+      h += '</div>' + totHtml(a);
       if (a.manual || !a.tie) h += '<div class="res' + (a.negative ? ' neg' : '') + '">🏆 มติที่ประชุม: ' + esc(a.resolution) + '</div>';
       else h += '<div class="res tie">⚖ ผลเสมอ: ' + esc(a.resolution.replace(/^เสมอ: /, '')) + '</div>';
     }
-    h += '<div class="foot">% คิดจากอัตราส่วนกรรมสิทธิ์ของบัตรที่ลงคะแนนในวาระนี้ · ข้อมูล ณ ' + esc(at || '-') + ' น. · ' + CREDIT + '</div>';
+    h += '<div class="foot">% ต่อผู้เข้าร่วมประชุม (อัตราส่วนกรรมสิทธิ์) · ข้อมูล ณ ' + esc(at || '-') + ' น. · ' + CREDIT + '</div>';
     return h;
+  }
+  function barHtml(c, label, score, p){
+    return '<div class="b ' + c + '"><div class="l">' + label + '</div><div class="t"><i style="width:' + Math.max(0, Math.min(100, p)).toFixed(1) + '%"></i></div><div class="s">' + num(score) + '</div><div class="p">' + pct(p) + '</div></div>';
+  }
+  function totHtml(a){
+    if (a.total == null) return '';
+    return '<div class="tot"><span>รวมคะแนน <b>' + num(a.total) + '</b> (100%)</span><span>อัตราส่วนกรรมสิทธิ์ทั้งหมด <b>' + num(meta.allRatio) + '</b></span><span>ผู้เข้าร่วมประชุม <b>' + num(meta.att) + '</b></span></div>';
   }
 
   function sumRows(){
@@ -144,11 +227,57 @@
       if (!a.ready) r = '<td class="r pd">⏳ รอผล</td>';
       else if (!a.manual && a.tie) r = '<td class="r tq">⚖ ' + esc(a.resolution) + '</td>';
       else r = '<td class="r ' + (a.negative ? 'no">✘ ' : 'ok">✔ ') + esc(a.resolution) + '</td>';
+      var wl = winLine(a); if (wl) r = r.replace(/<\/td>$/, '<span class="sc">' + esc(wl) + '</span></td>');
       return '<tr><td class="a">' + esc(a.no) + '</td><td>' + esc(a.short) + '</td>' + r + '</tr>';
     }).join('');
   }
 
+  // ---------- v3.1 มือถือ ----------
+  var MOB = false;
+  function isMob(){ try { return matchMedia('(hover: none) and (pointer: coarse)').matches || innerWidth < 900; } catch(e) { return innerWidth < 900; } }
+  var hintOff = false; try { hintOff = sessionStorage.getItem('rot_hint') === '0'; } catch(e) {}
+  function mobHtml(){
+    var vis = visible(), h = '<div class="mtop"><img src="logo.png" alt=""><h1>สรุปมติที่ประชุม</h1><div class="clk">' + now() + '</div></div>';
+    if (!hintOff) h += '<div class="hint">📱↻ หมุนโทรศัพท์เป็นแนวนอนเพื่อดูเต็มจอ<button type="button" id="hintX" aria-label="ปิด">✕</button></div>';
+    if (!data.length) return h + '<div class="note" style="text-align:center;font-size:18px;margin-top:40px">' + (err ? '⚠ กำลังเชื่อมต่อใหม่…' : '⏳ กำลังโหลด…') + '</div><div class="mfoot">' + CREDIT + '</div>';
+    h += '<div class="mw"><table><thead><tr><th class="a">วาระ</th><th>เรื่อง</th><th class="r">มติที่ประชุม</th></tr></thead><tbody>' + sumRows() + '</tbody></table></div>';
+    h += '<h2>คะแนนรายวาระ</h2><div class="cards">';
+    vis.forEach(function(a){
+      h += '<div class="card"><div class="ch"><span>วาระ ' + esc(a.no) + '</span> ' + esc(a.full) + '</div>';
+      if (!a.ready) { h += '<div class="cr pd">⏳ ' + (a.review > 0 ? 'รอตรวจสอบบัตรอีก ' + a.review + ' รายการ' : 'รอผล') + '</div></div>'; return; }
+      if (!a.houses) { h += '<div class="cr ' + (a.negative ? 'no' : 'ok') + '">มติ: ' + esc(a.resolution) + ' (กรอกเอง)</div></div>'; return; }
+      if (hasCands(a)) {
+        var ab = a.options.filter(function(o){ return o.abstain; })[0] || {ratio:0, pct:0};
+        h += '<table><thead><tr><th class="l">#</th><th class="l">รายชื่อ</th><th>รับรอง</th><th>ไม่รับรอง</th><th>ผล</th></tr></thead><tbody>';
+        a.cands.forEach(function(c){
+          h += '<tr><td>' + c.no + '</td><td class="l">' + esc(c.name) + '<small>' + esc(c.house) + '</small></td><td class="' + (c.pass ? 'ok' : 'no') + '">' + num(c.yes) + '<small>' + pct(c.yesPct) + '</small></td>' +
+            '<td class="' + (c.no_ > 0 ? 'hl' : 'pd') + '">' + num(c.no_) + '<small>' + pct(c.noPct) + '</small></td><td class="' + (c.pass ? 'ok">รับรอง' : 'no">ไม่ถึงเกณฑ์') + '</td></tr>';
+        });
+        h += '<tr class="g"><td></td><td class="l">งดออกเสียง</td><td>' + num(ab.ratio) + '<small>' + pct(ab.pct) + '</small></td><td></td><td></td></tr>';
+        h += '<tr class="g"><td></td><td class="l">ไม่ส่งใบโหวต</td><td>' + num(a.noBallot) + '<small>' + pct(a.noPct) + '</small></td><td></td><td></td></tr>';
+      } else {
+        h += '<table><thead><tr><th class="l">ตัวเลือก</th><th>คะแนน</th><th>%</th></tr></thead><tbody>';
+        a.options.forEach(function(o){
+          h += '<tr class="' + (o.abstain ? 'g' : (o.win ? 'w' : '')) + '"><td class="l">' + (o.win ? '✔ ' : '') + esc(o.label) + '</td><td>' + num(o.ratio) + '</td><td>' + pct(o.pct) + '</td></tr>';
+        });
+        h += '<tr class="g"><td class="l">ไม่ส่งใบโหวต</td><td>' + num(a.noBallot) + '</td><td>' + pct(a.noPct) + '</td></tr>';
+      }
+      h += '<tr class="t"><td class="l"' + (hasCands(a) ? ' colspan="2"' : '') + '>รวมคะแนน</td><td>' + num(a.total) + '<small>' + (hasCands(a) ? '100.00%' : '') + '</small></td><td' + (hasCands(a) ? ' colspan="2"' : '') + '>' + (hasCands(a) ? '' : '100.00%') + '</td></tr></tbody></table>';
+      h += '<div class="cr ' + (a.negative ? 'no">✘ ' : (a.tie && !a.manual ? 'tq">⚖ ' : 'ok">✔ ')) + 'มติ: ' + esc(a.resolution) + '</div></div>';
+    });
+    h += '</div><div class="note">อัตราส่วนกรรมสิทธิ์ทั้งหมด <b>' + num(meta.allRatio) + '</b></div>';
+    h += '<div class="note">อัตราส่วนกรรมสิทธิ์ผู้เข้าร่วมประชุม <b>' + num(meta.att) + '</b></div>';
+    h += '<div class="note" style="font-weight:600;color:#6b7c8c">% ต่อผู้เข้าร่วมประชุม · ไม่ส่งใบโหวต = ผู้เข้าร่วมประชุม − บัตรที่ลงคะแนนในวาระนั้น · ข้อมูล ณ ' + esc(at || '-') + ' น.</div>';
+    return h + '<div class="mfoot">' + CREDIT + '</div>';
+  }
+  function renderMob(){
+    var y = window.scrollY; $('m').innerHTML = mobHtml(); window.scrollTo(0, y);
+    var x = $('hintX'); if (x) x.onclick = function(){ hintOff = true; try { sessionStorage.setItem('rot_hint', '0'); } catch(e) {} var hh = document.querySelector('#m .hint'); if (hh) hh.remove(); };
+  }
+
   function render(){
+    MOB = isMob(); document.body.classList.toggle('mob', MOB);
+    if (MOB) { renderMob(); return; }
     var ks = keys();
     if (!data.length) { $('slide').innerHTML = '<div class="top"><img src="logo.png" alt=""><h1>ผลการลงมติ</h1><div class="clk">' + now() + '</div></div><div class="wait"><div class="w1">' + (err ? '⚠ กำลังเชื่อมต่อใหม่…' : '⏳ กำลังโหลด…') + '</div></div><div class="foot">' + CREDIT + '</div>';
       $('slide').classList.add('on'); $('sum').classList.remove('on'); $('nav').innerHTML = ''; fitTo('slide'); return; }
@@ -157,6 +286,7 @@
     else {
       var vis = visible(), i = ks.indexOf(cur);
       $('slide').innerHTML = slideHtml(vis[i], i + 1, vis.length);
+      $('slide').classList.toggle('cs', !!(vis[i].ready && hasCands(vis[i])));
       $('slide').classList.add('on'); $('sum').classList.remove('on');
     }
     var nav = ks.map(function(k){
@@ -181,7 +311,7 @@
     else if (e.key === 'Home') go(keys()[0]); else if (e.key === 'End' || e.key === 's') go('sum');
     else if (e.key === 'r' || e.key === 'R' || e.key === 'F5' || e.key === 'ร') { e.preventDefault(); load(); }
   });
-  addEventListener('resize', fit);
+  addEventListener('resize', function(){ if (isMob() !== MOB) render(); else if (!MOB) fit(); });
   var idleT; function wake(){ document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(function(){ document.body.classList.add('idle'); }, 3000); }
   addEventListener('mousemove', wake); wake();
 
@@ -194,8 +324,8 @@
       .then(function(r){ return r.json(); })
       .then(function(s){
         if (!s || !s.ok) throw new Error(s && s.error || 'ข้อมูลไม่ถูกต้อง');
-        var j = JSON.stringify(s.agendas || []); at = s.at; err = false; loading = false;
-        if (j !== lastJson) { lastJson = j; data = s.agendas || []; render(); } else { navOnly(); var f = document.querySelector('#slide .foot'); if (f) f.innerHTML = f.innerHTML.replace(/ข้อมูล ณ [^ ]+ น\./, 'ข้อมูล ณ ' + esc(at) + ' น.'); }
+        var j = JSON.stringify([s.agendas || [], s.att, s.allRatio]); at = s.at; err = false; loading = false;
+        if (j !== lastJson) { lastJson = j; data = s.agendas || []; meta = {att: s.att, allRatio: s.allRatio}; render(); } else if (MOB) { /* ไม่เปลี่ยน */ } else { navOnly(); var f = document.querySelector('#slide .foot'); if (f) f.innerHTML = f.innerHTML.replace(/ข้อมูล ณ [^ ]+ น\./, 'ข้อมูล ณ ' + esc(at) + ' น.'); }
       })
       .catch(function(){ loading = false; err = true; if (!data.length) render(); else navOnly(); })
       .then(function(){ ldp(false); });
@@ -204,13 +334,13 @@
   function poll(){
     fetch(API_URL, {method:'POST', body: JSON.stringify({action:'ver'}), redirect:'follow'}).then(function(r){ return r.json(); })
       .then(function(r){
-        var v = r && r.ok && r.v ? r.v.res : '';
+        var v = r && r.ok && r.v ? r.v.res + '|' + r.v.reg : '';   // v3.1: ลงทะเบียนเพิ่ม = ไม่ส่งใบโหวตเปลี่ยน จึงดึงใหม่ด้วย
         if (v && ver && v !== ver) { ver = v; return load(); }
         if (v) ver = v;
       }).catch(function(){})
       .then(function(){ setTimeout(poll, 3000); });
   }
-  function navOnly(){ var m = document.querySelector('#nav .msg'); if (m) m.textContent = (err ? '⚠ เชื่อมต่อไม่ได้ กด R ลองใหม่ · ' : (loading ? '⏳ กำลังดึงผล… · ' : '🟢 อัปเดตเองเมื่อผลเปลี่ยน · ')) + 'อัปเดตล่าสุด ' + (at || '-') + ' น. · ← → เปลี่ยนวาระ'; }
+  function navOnly(){ if (MOB) return; var m = document.querySelector('#nav .msg'); if (m) m.textContent = (err ? '⚠ เชื่อมต่อไม่ได้ กด R ลองใหม่ · ' : (loading ? '⏳ กำลังดึงผล… · ' : '🟢 อัปเดตเองเมื่อผลเปลี่ยน · ')) + 'อัปเดตล่าสุด ' + (at || '-') + ' น. · ← → เปลี่ยนวาระ'; }
   function pad(n){ return (n < 10 ? '0' : '') + n; }
   function now(){ var d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); }
   setInterval(function(){ var t = now(); document.querySelectorAll('.clk').forEach(function(el){ el.textContent = t; }); }, 500);
