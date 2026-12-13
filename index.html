@@ -11,7 +11,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-  /* Version 2.9: กรอบสแกนใหญ่ (เต็มความกว้าง) + ZXing + กัน QR 2 อัน
+  /* Version 3.1: บัตรวาระที่ปิดแล้ว (เช่น วาระ 4) = แดง ไม่บันทึก · บัตร "รับรองบางท่าน" = ส้ม แยกบัตรไว้ให้กรรมการกรอกรายท่าน
+     Version 2.9: กรอบสแกนใหญ่ (เต็มความกว้าง) + ZXing + กัน QR 2 อัน
      สถานะ: เหลือง = อ่านได้/กำลังบันทึก, เขียว = บันทึกสำเร็จ (1.5 วิ), แดง = Error (3 วิ) — ระหว่างนั้นกล้องไม่รับใบใหม่ */
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -82,7 +83,7 @@
   <div id="savedBox" class="saved" style="display:none"><span>✓ เครื่องนี้จำ PIN ไว้แล้ว</span><button id="logout" class="link" type="button">ออกจากระบบ</button></div>
   <button id="start" class="go" disabled>เริ่มสแกน</button>
   <div id="smsg" class="msg"></div>
-  <div class="ver">Developed by Apichart Wanatampitak (Committee Member) · Version 3.0</div>
+  <div class="ver">Developed by Apichart Wanatampitak (Committee Member) · Version 3.1</div>
 </div>
 
 <div id="scan" class="scr">
@@ -96,7 +97,7 @@
     <button id="photo">ถ่ายรูปแทน</button>
     <button id="back">เปลี่ยนทีม</button>
   </div>
-  <div class="ver">Developed by Apichart Wanatampitak (Committee Member) · Version 3.0</div>
+  <div class="ver">Developed by Apichart Wanatampitak (Committee Member) · Version 3.1</div>
   <input id="file" type="file" accept="image/*" capture="environment">
 </div>
 
@@ -109,7 +110,7 @@
   // ===== ลิงก์ Web App ของระบบ (ฝังไว้ใน code ไม่มีปุ่มเปลี่ยน) =====
   var API_URL = 'https://script.google.com/macros/s/AKfycbyOMOoKcIShA6vWW-D0Rx39eI4GwHJY7XfOaRgxWO4jAay0qwX7NMEQF-VD-G-CutVp/exec';
   try { var qp = new URLSearchParams(location.search).get('api'); if (qp) API_URL = qp; localStorage.removeItem('vote_api'); } catch(e) {}
-  var PAGE_VERSION = '3.0', TIMEOUT_MS = 20000, HOLD_OK = 1500, HOLD_ERR = 3000, POLL_MS = 1000;
+  var PAGE_VERSION = '3.1', TIMEOUT_MS = 20000, HOLD_OK = 1500, HOLD_ERR = 3000, POLL_MS = 1000;
   var $ = function(id){ return document.getElementById(id); };
 
   // ---------- เรียก Apps Script (text/plain = ไม่มี CORS preflight) + timeout 20 วินาที ----------
@@ -148,10 +149,11 @@
   function beep(ok){
     try {
       audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-      if (ok) [[1318.5,0,.18],[2637,0,.12],[1760,.11,.55],[3520,.11,.3]].forEach(function(x){ tone(x[0], 0, x[1], x[2], x[0] > 2000 ? .12 : .38, 'sine', .008); });
+      if (ok === 'warn') { tone(880, 0, 0, .12, .25, 'sine', .008); tone(880, 0, .2, .12, .25, 'sine', .008); }   // v3.1 สีส้ม: เสียงสั้น 2 ครั้ง
+      else if (ok) [[1318.5,0,.18],[2637,0,.12],[1760,.11,.55],[3520,.11,.3]].forEach(function(x){ tone(x[0], 0, x[1], x[2], x[0] > 2000 ? .12 : .38, 'sine', .008); });
       else { tone(659, 0, 0, .16, .2, 'triangle', .012, 2200); tone(440, 0, .15, .26, .2, 'triangle', .012, 2200); }   // E2: สองโน้ตลง นุ่ม ๆ
     } catch(e) {}
-    try { navigator.vibrate && navigator.vibrate(ok ? 80 : [200,100,200]); } catch(e) {}
+    try { navigator.vibrate && navigator.vibrate(ok === 'warn' ? [120,80,120] : (ok ? 80 : [200,100,200])); } catch(e) {}
   }
 
   // ---------- หน้าจอสถานะเต็มจอ ----------
@@ -274,6 +276,13 @@
     if (txt === lastRead) readCount++; else { lastRead = txt; readCount = 1; }
     if (readCount < 2) return;                // อ่านได้ค่าเดิม 2 ครั้งติดกันจึงบันทึก
     readCount = 0;
+    // v3.1: บัตรของวาระที่ปิดแล้วในแท็บตั้งค่าวาระ (เช่น วาระ 4) -> แดง ไม่บันทึก
+    var offAg = offAgenda(txt);
+    if (offAg) {
+      lockedCode = txt; lockedSeen = now; beep(false);
+      overlay('err', '⛔', 'วาระ ' + offAg + ' ยกเลิกแล้ว', 'บัตรนี้เป็นวาระ', offAg, 'ไม่บันทึก', 'แยกบัตรใบนี้ไว้ แล้วสแกนบัตรวาระที่กำลังนับ', HOLD_ERR);
+      return;
+    }
     if (!pend.waiting) { tip('gray', 'ยังไม่มีบ้านเลขที่รอสแกน · ให้คนโน้ตบุ๊กพิมพ์บ้านเลขที่ก่อน'); poll(); return; }
     // v3.0: เช็คผิดวาระที่มือถือก่อน (ไม่ต้องรอส่งไป Google) — Google ยังเช็คซ้ำอีกชั้นตอนบันทึก
     if (pend.key && txt.split('-')[0] !== String(pend.key)) {
@@ -286,6 +295,10 @@
   }
 
   function choiceText(r){ return r.choice || r.code; }
+  function offAgenda(code){
+    var k = String(code).split('-')[0], o = (pend.off || lastOff || []).filter(function(x){ return String(x[0]) === k; })[0];
+    return o ? o[1] : '';
+  }
   function submit(code){
     lockedCode = code; lockedSeen = Date.now(); tip('', '');
     var house = pend.house || '';
@@ -298,9 +311,16 @@
           'แยกบัตรใบนี้ไว้ · บ้านเลขที่ที่พิมพ์ไว้ถูกล้างแล้ว\nพิมพ์บ้านเลขที่ใบถัดไปได้เลย', HOLD_ERR);
         return;
       }
+      if (r.disabled) { beep(false); overlay('err', '⛔', 'วาระ ' + r.agenda + ' ยกเลิกแล้ว', 'บัตรนี้เป็นวาระ', r.agenda, 'ไม่บันทึก', 'แยกบัตรใบนี้ไว้ แล้วสแกนบัตรวาระที่กำลังนับ', HOLD_ERR); return; }
       if (r.wrongAgenda) { beep(false); overlay('err', '⛔', 'ผิดวาระ ไม่บันทึก', 'บัตรนี้เป็นวาระ', r.agenda, '', r.error + '\nแยกบัตรใบนี้ไว้', HOLD_ERR); return; }
       if (!r.ok) { beep(false); overlay('err', '⛔', 'ไม่บันทึก', '', '', '', r.error || 'เกิดข้อผิดพลาด', HOLD_ERR); return; }
       lastSaved = r; $('undo').disabled = false;
+      if (r.partial && r.known && !/ซ้ำ|ผิด/.test(r.status || '')) {   // v3.1 รับรองบางท่าน: บันทึกแล้วแต่ยังไม่นับ จนกว่ากรรมการจะติ๊กรายท่านใน Sheet
+        beep('warn');
+        overlay('warn', '✋', 'รับรองบางท่าน', 'บ้านเลขที่', r.house, 'แยกบัตรนี้ไว้ · ส่งกรรมการกรอก "ไม่รับรอง" รายท่านใน Sheet',
+          'บันทึกแล้ว สถานะ: รอกรอกรายท่าน\n(ยังไม่นับคะแนน จนกว่าจะติ๊กครบ)', HOLD_ERR);
+        return;
+      }
       if (!r.known || /ซ้ำ|ผิด/.test(r.status || '')) {
         beep(false);
         overlay('warn', '⚠', 'บันทึกแล้ว แต่ต้องตรวจสอบ', 'บ้านเลขที่', r.house, 'วาระ ' + r.agenda + ' · ' + choiceText(r), r.known ? r.status : 'ไม่พบบ้านเลขที่ในทะเบียน', HOLD_ERR);
@@ -346,8 +366,9 @@
 
   // ---------- บ้านที่รอสแกน (ดึงทุก 1 วินาที) ----------
   var pollTimer = null, polling = false;
+  var lastOff = [];
   function showPending(p){
-    pend = p || {};
+    pend = p || {}; if (pend.off) lastOff = pend.off;
     if (pend.waiting) { $('hbL').textContent = 'รอสแกน'; $('hbH').textContent = pend.house; $('hbH').className = ''; }
     else { $('hbL').textContent = ''; $('hbH').textContent = 'รอคนพิมพ์บ้านเลขที่…'; $('hbH').className = 'none'; }
     $('agd').textContent = pend.agenda ? 'วาระ ' + pend.agenda : '';
